@@ -40,12 +40,8 @@ export function findIn<S>(index: readonly { song: S; key: string }[], typed: str
 export function useDebounced<T>(value: T, ms = 180): T {
   const [settled, setSettled] = useState(value)
   useEffect(() => {
-    if (value === "" || value === null) {
-      setSettled(value)
-      return
-    }
     const timer = setTimeout(() => setSettled(value), ms)
     return () => clearTimeout(timer)
   }, [value, ms])
-  return settled
+  return value === "" || value === null ? value : settled
 }

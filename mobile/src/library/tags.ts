@@ -1,7 +1,7 @@
 import { File, FileMode } from "expo-file-system"
 import { decode, FoundTag, findMoov, imageSize, isMp4, parseFlac, parseMp4Moov, parseOgg, Picture } from "./containers"
-export { imageSize, type Picture } from "./containers"
 import { describesVersion, UNKNOWN_ARTIST } from "./names"
+export { imageSize, type Picture } from "./containers"
 
 export type Tags = { title: string; artist: string }
 

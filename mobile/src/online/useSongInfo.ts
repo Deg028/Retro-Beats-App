@@ -8,15 +8,14 @@ import { readLyricsFile } from "./local"
 import { lyricsHaveJapanese, romanise, translateTitle } from "./romaji"
 import { sleep } from "./http"
 import { lookup, saveCover } from "./lookup"
-
-// Files whose tags the app can read (ID3 in MP3, atoms in MP4, Vorbis comments in Ogg and FLAC)
-const TAGGED = /\.(?:mp3|m4a|m4b|mp4|opus|ogg|oga|flac)$/i
 import { alignJapanese, japaneseSegments, looksLikeRomaji, mergeJapanese } from "./japanese"
 import { estimateTimes, findJapanesePlain, splitLyrics, tidyLyrics } from "./lrclib"
 import { findJapaneseText } from "./netease"
 import { readThumbnails, saveThumbnail, SNAPTUBE_HINT } from "./snaptube"
 import { Entry, InfoStore } from "./store"
 import { isSnaptubeFile, LYRICS_V, LyricsSource, reviewLyrics, SOURCES_V, Review, wanted } from "./lyricsPolicy"
+// Files whose tags the app can read (ID3 in MP3, atoms in MP4, Vorbis comments in Ogg and FLAC)
+const TAGGED = /\.(?:mp3|m4a|m4b|mp4|opus|ogg|oga|flac)$/i
 
 const SNAPTUBE_KEY = "retro-beats:snaptube-folder"
 const ROMAJI_KEY = "retro-beats:romaji"
