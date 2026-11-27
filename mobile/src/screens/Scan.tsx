@@ -261,6 +261,36 @@ export default function Scan({ lib, player, info, onOpenHome }: { lib: DeviceLib
         </View>
       )}
 
+      {player.hiddenSongs.length > 0 && (
+        <View style={{ gap: 10 }}>
+          <T variant="title">Canciones quitadas</T>
+          <Surface style={{ padding: 12, gap: 10 }}>
+            <T variant="caption" color={theme.c.textMuted}>
+              Las quitaste con «Quitar de la app»; el archivo sigue en el teléfono. Restaurar las vuelve a poner en tu biblioteca.
+            </T>
+            {player.hiddenSongs.slice(0, SHOWN).map((s) => (
+              <View key={s.id} style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <T variant="body" numberOfLines={1} style={{ textTransform: "none" }}>
+                    {s.title}
+                  </T>
+                  <T variant="caption" numberOfLines={1} color={theme.c.textMuted}>
+                    {s.artist}
+                  </T>
+                </View>
+                <Button label="Restaurar" variant="secondary" onPress={() => player.restoreSongs([s.id])} />
+              </View>
+            ))}
+            {player.hiddenSongs.length > SHOWN && (
+              <T variant="caption" color={theme.c.textMuted}>
+                y {player.hiddenSongs.length - SHOWN} más
+              </T>
+            )}
+            {player.hiddenSongs.length > 1 && <Button label={`Restaurar las ${player.hiddenSongs.length}`} icon="check" onPress={() => player.restoreSongs()} />}
+          </Surface>
+        </View>
+      )}
+
       {slowRequests.length > 0 && (
         <View style={{ gap: 10 }}>
           <T variant="title">Servicios lentos</T>

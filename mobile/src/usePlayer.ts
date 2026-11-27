@@ -100,9 +100,10 @@ export function usePlayer(device: DeviceTrack[], meta: Record<number, SongMeta>)
   const [buffering, setBuffering] = useState(false)
   const [loadedDuration, setLoadedDuration] = useState(0)
 
+  const hiddenSet = useMemo(() => new Set(hidden), [hidden])
   const songs = useMemo(
     () =>
-      stored.filter((s) => !hidden.includes(s.id)).map((s): Song => {
+      stored.filter((s) => !hiddenSet.has(s.id)).map((s): Song => {
         const m = meta[s.id]
         if (!m) return s
         // The same song with the same information stays the same object, so lists do not redraw its row
@@ -112,8 +113,20 @@ export function usePlayer(device: DeviceTrack[], meta: Record<number, SongMeta>)
         derived.set(s, { meta: m, song })
         return song
       }),
-    [stored, meta, hidden],
+    [stored, meta, hiddenSet],
   )
+  // Removed with «Quitar de la app» but still on the phone: listed so they can be brought back
+  const hiddenSongs = useMemo(
+    () => stored.filter((s) => hiddenSet.has(s.id)).map((s) => ({ id: s.id, title: meta[s.id]?.title ?? s.title, artist: meta[s.id]?.artist ?? s.artist })),
+    [stored, meta, hiddenSet],
+  )
+  /** Brings back songs removed with «Quitar de la app» (all of them when no id is given) */
+  const restoreSongs = (ids?: number[]) =>
+    setHidden((h) => {
+      const next = ids ? h.filter((x) => !ids.includes(x)) : []
+      AsyncStorage.setItem(HIDDEN_KEY, JSON.stringify(next)).catch(() => {})
+      return next
+    })
   const byId = useMemo(() => new Map(songs.map((s) => [s.id, s])), [songs])
   const current = (currentId !== null && byId.get(currentId)) || null
   const library = useMemo(() => songs.filter((s) => s.added), [songs])
@@ -582,6 +595,8 @@ export function usePlayer(device: DeviceTrack[], meta: Record<number, SongMeta>)
     setSleepTimer,
     removeFromQueue,
     deleteSong,
+    hiddenSongs,
+    restoreSongs,
     toggleFav: (id: number) => {
       tick()
       toggleFav(id)

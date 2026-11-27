@@ -1,5 +1,6 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react"
 import { Animated, Easing, PanResponder, StyleSheet, useWindowDimensions, View } from "react-native"
+import Svg, { Path } from "react-native-svg"
 import { Marquee } from "./Marquee"
 import { Equalizer } from "./Pixel"
 import { Cover, Icon, IconName, PixelCorners, PlayButton, Press, T } from "./ui"
@@ -21,6 +22,15 @@ const DOCK_PAD = 6
 const NOTCH = 62
 const FILLET = 10
 const LIFT = 6
+// The shape cut into the dock, in the notch layer's own space (the dock's top edge is at half its height): the circle,
+// and on each side a shoulder, a square without the quarter circle that rounds it into the edge. Each shoulder
+// reaches one point into the circle so the two never leave a gap
+const R = NOTCH / 2
+const NOTCH_PATH = [
+  `M ${FILLET} ${R} a ${R} ${R} 0 1 0 ${R * 2} 0 a ${R} ${R} 0 1 0 ${-R * 2} 0 Z`,
+  `M 0 ${R} H ${FILLET + 1} V ${R + FILLET} H ${FILLET} A ${FILLET} ${FILLET} 0 0 0 0 ${R} Z`,
+  `M ${FILLET + R * 2 - 1} ${R} H ${FILLET * 2 + R * 2} A ${FILLET} ${FILLET} 0 0 0 ${FILLET + R * 2} ${R + FILLET} H ${FILLET + R * 2 - 1} Z`,
+].join(" ")
 // Room above the dock for the half of the marker that sticks out
 const TOP = 32
 
@@ -150,14 +160,11 @@ export const TabBar = memo(function TabBar({ screen, onChange, bottom, onSwipeUp
             pointerEvents="none"
             style={[styles.notchLayer, { left: DOCK_PAD + slot / 2 - span / 2, top: -NOTCH / 2, width: span, transform: [{ translateX: moved }] }]}
           >
-            <View style={{ position: "absolute", left: FILLET, top: 0, width: NOTCH, height: NOTCH, borderRadius: NOTCH / 2, backgroundColor: bg }} />
-            {/* Rounded shoulders where the dip meets the top edge of the dock */}
-            <View style={[styles.fillet, { left: 0, backgroundColor: bg }]}>
-              <View style={{ position: "absolute", left: -FILLET, top: 0, width: FILLET * 2, height: FILLET * 2, borderRadius: FILLET, backgroundColor: dock }} />
-            </View>
-            <View style={[styles.fillet, { right: 0, backgroundColor: bg }]}>
-              <View style={{ position: "absolute", left: 0, top: 0, width: FILLET * 2, height: FILLET * 2, borderRadius: FILLET, backgroundColor: dock }} />
-            </View>
+            {/* The dip and its rounded shoulders as one drawing: pieces laid side by side left a faint line between
+                them while the marker was between two tabs */}
+            <Svg width={span} height={NOTCH}>
+              <Path d={NOTCH_PATH} fill={bg} />
+            </Svg>
           </Animated.View>
         )}
         {notched && <PixelCorners step={5} color={bg} />}
@@ -320,7 +327,6 @@ function MiniProgress({ player }: { player: PlayerApi }) {
 const styles = StyleSheet.create({
   dock: { flexDirection: "row", paddingHorizontal: DOCK_PAD, overflow: "hidden" },
   notchLayer: { position: "absolute", height: NOTCH },
-  fillet: { position: "absolute", top: NOTCH / 2, width: FILLET, height: FILLET, overflow: "hidden" },
   dot: { position: "absolute", width: DOT, height: DOT, borderRadius: DOT / 2, overflow: "hidden" },
   centre: { alignItems: "center", justifyContent: "center" },
   tab: { flex: 1, alignItems: "center", paddingTop: 12, paddingBottom: 9, gap: 4 },

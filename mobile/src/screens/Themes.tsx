@@ -70,7 +70,8 @@ function ThemeCard({ t, selected, onPress }: { t: Theme; selected: boolean; onPr
       accessibilityRole="radio"
       accessibilityState={{ checked: selected }}
       accessibilityLabel={`Tema ${t.name}, ${CATEGORY_LABEL[t.category]}`}
-      style={[styles.card, { borderColor: selected ? theme.c.accent : theme.c.border, borderWidth: selected ? 3 : 1 }]}
+      // No outline, like the themes themselves; the chosen one is ringed in the accent so it is clear which it is
+      style={[styles.card, { borderColor: theme.c.accent, borderWidth: selected ? 3 : 0 }]}
     >
       <View style={[styles.preview, { backgroundColor: t.c.bg }]}>
         <View style={[styles.previewTop, t.background === "tonal" && { backgroundColor: t.c.tonal }]}>
@@ -98,8 +99,7 @@ function ThemeCard({ t, selected, onPress }: { t: Theme; selected: boolean; onPr
               height: 36,
               borderRadius: playRadius,
               backgroundColor: t.c.accent,
-              borderWidth: t.play === "square" || t.play === "sticker" ? 2 : 0,
-              borderColor: t.play === "sticker" ? t.c.text : t.c.border,
+              borderWidth: 0,
               alignItems: "center",
               justifyContent: "center",
             }}

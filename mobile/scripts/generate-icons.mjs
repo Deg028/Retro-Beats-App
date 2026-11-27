@@ -50,17 +50,18 @@ const flat = (col) => () => hex(col)
 const THEMES = {
   // The original equalizer: red, coral and yellow bars on a scanlined navy field
   arcade: {
-    bg: scan("#0c1628", "#101d34"),
+    // Night blue, crimson and peach, as the theme since 2026-11-22
+    bg: scan("#161e2f", "#242f49"),
     layers: (() => {
       const bars = [
-        { h: 3, c: "#e62429" },
-        { h: 5, c: "#ff7547" },
-        { h: 7, c: "#f2c14e" },
-        { h: 4, c: "#ff7547" },
-        { h: 2, c: "#e62429" },
+        { h: 3, c: "#b51a2b" },
+        { h: 5, c: "#e2554f" },
+        { h: 7, c: "#ffa586" },
+        { h: 4, c: "#e2554f" },
+        { h: 2, c: "#b51a2b" },
       ]
       const rows = Array.from({ length: 16 }, () => Array(16).fill("."))
-      const pal = { c: "#fff6e0" }
+      const pal = { c: "#fff1ea" }
       bars.forEach((b, i) => {
         const x = 1 + i * 3
         const ch = String(i)
@@ -73,8 +74,9 @@ const THEMES = {
     })(),
   },
   // A handheld with a green LCD
+  // The grey handheld of the theme's player, on its pale lime screen
   bolsillo: {
-    bg: flat("#9bbc0f"),
+    bg: flat("#eef6d8"),
     layers: pixels(
       [
         "................",
@@ -86,15 +88,15 @@ const THEMES = {
         ".DDLLMMLLMMLLDD.",
         ".DDLLLLLLLLLLDD.",
         ".DDDDDDDDDDDDDD.",
-        ".DDDLDDDDDDDDLD.",
-        ".DDLLLDDDDDDLDD.",
-        ".DDDLDDDDDDDDDD.",
+        ".DDDPDDDDDDDDBD.",
+        ".DDPPPDDDDDDBDD.",
+        ".DDDPDDDDDDDDDD.",
         ".DDDDDDDDDDDDDD.",
         "..DDDDDDDDDDDD..",
         "................",
         "................",
       ],
-      { D: "#0f380f", L: "#8bac0f", M: "#306230" },
+      { D: "#babdb6", L: "#9bbc0f", M: "#0f380f", P: "#2e3436", B: "#5c3566" },
     ),
   },
   // A cassette
