@@ -134,10 +134,12 @@ Vistas en Expo Go en el teléfono, salvo donde se indica.
 ### Por revisar en pantalla
 
 - Los temas Cinta, Neón, Estudio, Vinilo y Terminal con la barra nueva.
-- Las otras pantallas de Bolsillo: Listas, Resumen y la tarjeta en Temas.
-- Las tarjetas de la pantalla Temas: todavía dibujan sus propios contornos.
-- Una rayita fina en el borde de la muesca mientras el círculo está entre dos pestañas.
-- Los iconos de la app: Bolsillo y Arcade aún tienen los colores viejos.
+- Las pantallas Listas y Resumen de Bolsillo. La tarjeta de Bolsillo en Temas ya se vio en la versión web.
+- Ya resuelto en código, falta verlo en el teléfono:
+  - las tarjetas de Temas sin contorno;
+  - la rayita de la muesca;
+  - los iconos nuevos de Bolsillo y Arcade.
+- En Música del teléfono, Resumen y el menú, la barra marca «Inicio» porque esas pantallas no tienen pestaña propia. Viene de antes.
 
 ### Mejoras pendientes
 
