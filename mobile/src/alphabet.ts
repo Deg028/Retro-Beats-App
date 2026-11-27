@@ -35,5 +35,9 @@ export function groupByLetter<T extends { title: string }>(songs: T[]): Group<T>
   const order = (l: string) => (l === JAPANESE ? 1000 : l === OTHER ? 1001 : l.charCodeAt(0))
   return [...by.entries()]
     .sort((a, b) => order(a[0]) - order(b[0]))
-    .map(([letter, list]) => ({ letter, songs: list.sort((a, b) => normalize(a.title).localeCompare(normalize(b.title)) || a.title.localeCompare(b.title)) }))
+    .map(([letter, list]) => {
+      // Each title's sort form is worked out once, not twice per comparison
+      const key = new Map(list.map((s) => [s, normalize(s.title)]))
+      return { letter, songs: list.sort((a, b) => key.get(a)!.localeCompare(key.get(b)!) || a.title.localeCompare(b.title)) }
+    })
 }

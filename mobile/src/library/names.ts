@@ -52,6 +52,7 @@ const VERSION_END = /(?<![\p{L}])(?:cover|covers|remix|mashup|metal|eurobeat|ext
 function describes(part: string, asArtist: boolean) {
   return VERSION_START.test(part) || VERSION_END.test(part) || (asArtist && (/\p{Extended_Pictographic}/u.test(part) || part.length > 55))
 }
+export const describesVersion = describes
 
 /**
  * Title and artist from a file name. Works on names typed by hand ("03 - Artista - Título.mp3") and on

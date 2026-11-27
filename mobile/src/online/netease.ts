@@ -1,7 +1,7 @@
 import type { LyricLine } from "../data"
 import { normalize, SearchTerms } from "../library/names"
 import { expandChorus, LyricsMatch, parseLrc, singleLanguage } from "./lrclib"
-import { NetworkError } from "./http"
+import { NetworkError, shared, trace } from "./http"
 
 // NetEase Cloud Music has no official public API: these are the same address the web player uses, open to anyone
 // and without a key. It is only asked when LRCLIB has nothing, and left alone for a while after a failure.
@@ -13,18 +13,23 @@ let restUntil = 0
 
 type Hit = { id: number; name: string; duration: number; artists: { name: string }[] }
 
-async function get<T>(url: string): Promise<T | null> {
-  const stop = new AbortController()
-  const timer = setTimeout(() => stop.abort(), TIMEOUT_MS)
-  try {
-    const res = await fetch(url, { headers: { Referer: "https://music.163.com/", "User-Agent": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36" }, signal: stop.signal })
-    if (!res.ok) throw new NetworkError(`El servidor respondió ${res.status}`)
-    return (await res.json()) as T
-  } catch (e) {
-    throw e instanceof NetworkError ? e : new NetworkError("Sin conexión o el servidor no responde")
-  } finally {
-    clearTimeout(timer)
-  }
+function get<T>(url: string): Promise<T | null> {
+  return shared(url, async () => {
+    const stop = new AbortController()
+    const timer = setTimeout(() => stop.abort(), TIMEOUT_MS)
+    const started = Date.now()
+    try {
+      const res = await fetch(url, { headers: { Referer: "https://music.163.com/", "User-Agent": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36" }, signal: stop.signal })
+      trace(url, started, res.status)
+      if (!res.ok) throw new NetworkError(`El servidor respondió ${res.status}`)
+      return (await res.json()) as T
+    } catch (e) {
+      if (!(e instanceof NetworkError)) trace(url, started, "error")
+      throw e instanceof NetworkError ? e : new NetworkError("Sin conexión o el servidor no responde")
+    } finally {
+      clearTimeout(timer)
+    }
+  })
 }
 
 const same = (a: string, b: string) => !!a && !!b && (a === b || (Math.min(a.length, b.length) >= 4 && (a.includes(b) || b.includes(a))))

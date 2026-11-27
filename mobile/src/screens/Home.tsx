@@ -1,11 +1,11 @@
-import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react"
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { FlatList, Keyboard, StyleSheet, TextInput, View } from "react-native"
 import { lengthSuffix, Song } from "../data"
 import { isJapanese, JAPANESE } from "../alphabet"
 import AlphabetList from "../components/AlphabetList"
 import { Equalizer } from "../components/Pixel"
 import { Button, Cover, Icon, IconButton, IconName, Press, Surface, T, textStyle } from "../components/ui"
-import { normalize } from "../library/names"
+import { findIn, useDebounced, useSearchIndex } from "../search"
 import { useTheme } from "../themes/ThemeContext"
 import { DeviceLibrary } from "../library/useDeviceLibrary"
 import { PlayerApi } from "../usePlayer"
@@ -99,17 +99,11 @@ export default function Home({
   const lists = useMemo(() => sectionLists(library), [library])
   const [searching, setSearching] = useState(false)
   const [query, setQuery] = useState("")
-  // The box answers each key at once; the list below catches up when the phone has a moment
-  const asked = useDeferredValue(query)
-  // A search looks through the whole library, whichever section is open
-  const found = useMemo(() => {
-    const words = normalize(asked).split(" ").filter(Boolean)
-    if (!words.length) return null
-    return lists.added.filter((s) => {
-      const text = normalize(`${s.title} ${s.artist}`)
-      return words.every((w) => text.includes(w))
-    })
-  }, [asked, lists.added])
+  // The box answers each key at once; the list below is filtered when the typing pauses
+  const asked = useDebounced(query)
+  // A search looks through the whole library, whichever section is open, in an index made once per library
+  const index = useSearchIndex(lists.added)
+  const found = useMemo(() => findIn(index, asked), [index, asked])
   const list = found ?? lists[section]
   const alpha = section === "abc"
   const closeSearch = () => {

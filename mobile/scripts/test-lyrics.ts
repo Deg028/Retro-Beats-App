@@ -7,6 +7,8 @@ import { groupByLetter, isJapanese, letterOf } from "../src/alphabet"
 import { alignJapanese, japaneseSegments, looksLikeRomaji, mergeJapanese } from "../src/online/japanese"
 import { isSectionLabel, lyricsToText, parseLrc, splitLyrics, tidyLyrics, toLrc } from "../src/online/lrclib"
 import { artistKey, songsOf, summarize } from "../src/recap"
+import { isMp4, parseFlac, parseMp4Moov, parseOgg } from "../src/library/containers"
+import { findIn, searchKey } from "../src/search"
 import { canReplace, inferSource, isSnaptubeFile, LyricsSource, Quality, rank, reviewLyrics, wanted, worthBackingUp } from "../src/online/lyricsPolicy"
 
 // No Node typings in this project: a minimal assert and the exit code
@@ -374,6 +376,75 @@ test("el japonés se pone en las líneas de romaji aunque no tengan el mismo nú
   assert.equal(out!.romaji[4], "Kimi ni aitai")
   // la letra de otra canción no encaja
   assert.equal(alignJapanese(lines, ["全然違う", "ほかの歌", "知らない", "わからない"], ["zenzen chigau", "hoka no uta", "shiranai", "wakaranai"]), null)
+})
+
+
+// ---- Etiquetas de otros formatos y búsqueda ----
+
+const bytes = (...parts: (number[] | Uint8Array | string)[]) => {
+  const out: number[] = []
+  for (const p of parts) {
+    if (typeof p === "string") for (const c of new TextEncoder().encode(p)) out.push(c)
+    else for (const c of p) out.push(c)
+  }
+  return Uint8Array.from(out)
+}
+const be32 = (n: number) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255]
+const le32 = (n: number) => [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255]
+const atom = (name: string, ...body: Uint8Array[]) => {
+  const inner = bytes(...body)
+  // Atom names are four single bytes («©» is 0xA9, not its UTF-8 form)
+  return bytes(be32(8 + inner.length), [...name].map((c) => c.charCodeAt(0)), inner)
+}
+const text = (name: string, value: string) => atom(name, atom("data", bytes(be32(1), be32(0), value)))
+
+test("los .m4a dan título y artista desde sus átomos", () => {
+  const ilst = atom("ilst", text("©nam", "Irregular Man"), text("©ART", "重音テト"))
+  const moov = atom("moov", atom("udta", atom("meta", bytes(be32(0)), ilst)))
+  const tag = parseMp4Moov(moov.subarray(8))
+  assert.equal(tag?.title, "Irregular Man")
+  assert.equal(tag?.artist, "重音テト")
+  assert.ok(isMp4(bytes(be32(24), "ftypM4A ", be32(0), "isomM4A ")))
+})
+
+const vorbis = (...entries: string[]) => {
+  const list = entries.map((e) => bytes(le32(new TextEncoder().encode(e).length), e))
+  return bytes(le32(6), "vendor", le32(entries.length), ...list)
+}
+
+test("los .opus y .flac dan título y artista desde sus comentarios", () => {
+  const head = bytes("OpusHead", [1, 2, 0, 0, 128, 187, 0, 0, 0, 0, 0])
+  const tags = bytes("OpusTags", vorbis("TITLE=Unmotivated Song", "ARTIST=Kasane Teto"))
+  const page = (packet: Uint8Array, seq: number) => {
+    const laces: number[] = []
+    let left = packet.length
+    while (left >= 255) {
+      laces.push(255)
+      left -= 255
+    }
+    laces.push(left)
+    return bytes("OggS", [0, seq === 0 ? 2 : 0], new Array(8).fill(0), le32(1), le32(seq), le32(0), [laces.length], laces, packet)
+  }
+  const ogg = parseOgg(bytes(page(head, 0), page(tags, 1)))
+  assert.equal(ogg?.title, "Unmotivated Song")
+  assert.equal(ogg?.artist, "Kasane Teto")
+  const comment = vorbis("title=La Última Batalla", "artist=Adrián Barba")
+  const flac = parseFlac(bytes("fLaC", [0x84, (comment.length >> 16) & 255, (comment.length >> 8) & 255, comment.length & 255], comment))
+  assert.equal(flac?.title, "La Última Batalla")
+  assert.equal(flac?.artist, "Adrián Barba")
+})
+
+test("la búsqueda ignora acentos y encuentra títulos en japonés", () => {
+  assert.equal(searchKey("La Última Batalla (Ver. Full)"), "la ultima batalla ver full")
+  const index = [
+    { song: "a", key: searchKey("La Última Batalla Adrián Barba") },
+    { song: "b", key: searchKey("イレギュラーマン 重音テト") },
+    { song: "c", key: searchKey("Supersonic Fire") },
+  ]
+  assert.equal(findIn(index, "ultima")?.join(), "a")
+  assert.equal(findIn(index, "イレギュラー")?.join(), "b")
+  assert.equal(findIn(index, "  "), null)
+  assert.equal(findIn(index, "fire super")?.join(), "c")
 })
 
 console.log(`${passed} pruebas de letras correctas`)

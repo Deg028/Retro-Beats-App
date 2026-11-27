@@ -1,5 +1,7 @@
 import { File, FileMode } from "expo-file-system"
-import { UNKNOWN_ARTIST } from "./names"
+import { decode, FoundTag, findMoov, imageSize, isMp4, parseFlac, parseMp4Moov, parseOgg, Picture } from "./containers"
+export { imageSize, type Picture } from "./containers"
+import { describesVersion, UNKNOWN_ARTIST } from "./names"
 
 export type Tags = { title: string; artist: string }
 
@@ -12,63 +14,10 @@ export const isOpaqueName = (title: string) => !/\p{L}/u.test(title) || /^(?:AUD
 // How much of the start of a file is read to find the tag; titles come before cover pictures
 const HEAD = 128 * 1024
 
-function decode(bytes: Uint8Array, encoding: number): string {
-  let out = ""
-  if (encoding === 1 || encoding === 2) {
-    let i = 0
-    let little = encoding === 1 ? true : false
-    if (encoding === 1 && bytes.length >= 2) {
-      if (bytes[0] === 0xff && bytes[1] === 0xfe) {
-        little = true
-        i = 2
-      } else if (bytes[0] === 0xfe && bytes[1] === 0xff) {
-        little = false
-        i = 2
-      }
-    }
-    for (; i + 1 < bytes.length; i += 2) out += String.fromCharCode(little ? bytes[i] | (bytes[i + 1] << 8) : (bytes[i] << 8) | bytes[i + 1])
-  } else if (encoding === 3) {
-    // UTF-8
-    for (let i = 0; i < bytes.length; ) {
-      const b = bytes[i++]
-      if (b < 0x80) out += String.fromCharCode(b)
-      else if (b >= 0xc0 && b < 0xe0 && i < bytes.length) out += String.fromCharCode(((b & 0x1f) << 6) | (bytes[i++] & 0x3f))
-      else if (b >= 0xe0 && b < 0xf0 && i + 1 < bytes.length) out += String.fromCharCode(((b & 0x0f) << 12) | ((bytes[i++] & 0x3f) << 6) | (bytes[i++] & 0x3f))
-      else if (b >= 0xf0 && i + 2 < bytes.length) {
-        const cp = ((b & 0x07) << 18) | ((bytes[i++] & 0x3f) << 12) | ((bytes[i++] & 0x3f) << 6) | (bytes[i++] & 0x3f)
-        out += String.fromCodePoint(cp)
-      }
-    }
-  } else {
-    for (const b of bytes) out += String.fromCharCode(b)
-  }
-  return out.replace(/\0+$/g, "").replace(/\0/g, " / ").trim()
-}
-
 /** The text of an ID3 text frame: an encoding byte, then the text. */
 const frameText = (data: Uint8Array) => (data.length > 1 ? decode(data.subarray(1), data[0]) : "")
 
 const synchsafe = (b: Uint8Array, at: number) => ((b[at] & 0x7f) << 21) | ((b[at + 1] & 0x7f) << 14) | ((b[at + 2] & 0x7f) << 7) | (b[at + 3] & 0x7f)
-
-export type Picture = { data: Uint8Array; ext: "jpg" | "png"; /** Wider than tall, like a video thumbnail */ wide: boolean }
-
-/** Width and height of a JPEG or PNG from its header, or null when it is neither. */
-export function imageSize(b: Uint8Array): { width: number; height: number } | null {
-  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47 && b.length > 24)
-    return { width: ((b[16] << 24) | (b[17] << 16) | (b[18] << 8) | b[19]) >>> 0, height: ((b[20] << 24) | (b[21] << 16) | (b[22] << 8) | b[23]) >>> 0 }
-  if (b[0] !== 0xff || b[1] !== 0xd8) return null
-  for (let i = 2; i + 9 < b.length; ) {
-    if (b[i] !== 0xff) {
-      i++
-      continue
-    }
-    const marker = b[i + 1]
-    // Start-of-frame markers carry the size; C4, C8 and CC are other tables that share the range
-    if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) return { height: (b[i + 5] << 8) | b[i + 6], width: (b[i + 7] << 8) | b[i + 8] }
-    i += 2 + ((b[i + 2] << 8) | b[i + 3])
-  }
-  return null
-}
 
 /** The picture inside an APIC (2.3, 2.4) or PIC (2.2) frame: encoding, image type, a description, then the image. */
 function framePicture(d: Uint8Array, version: number): Picture | null {
@@ -145,24 +94,57 @@ export function parseId3v1(b: Uint8Array): { title?: string; artist?: string } |
 
 const clean = (s?: string) => (s && /\p{L}/u.test(s) ? s.replace(/\s+/g, " ").trim() : "")
 
-/** An artist as tagged by video sites: "Name - Topic" and "NameVEVO" are channels named after the artist. */
+/**
+ * An artist as tagged by video sites: "Name - Topic" and "NameVEVO" are channels named after the artist, and
+ * "Name Official" or "Name Music" the same. A tag that is not a name at all (a version description such as "Metal
+ * Cover", an emoji line, a channel called "… Lyrics" or "… TV", something too long) gives no artist, so the
+ * databases or the file name can find the real one.
+ */
 export function cleanArtist(s?: string) {
   const name = clean(s)
     .replace(/\s*-\s*Topic$/i, "")
     .replace(/(?<=\p{L})VEVO$/u, "")
+    .replace(/\s+(?:official|oficial|officiel|music|musica|música)$/i, "")
     .trim()
-  return /^<?unknown>?$/i.test(name) ? "" : name
+  if (/^<?unknown>?$|^(?:various artists?|varios artistas|artista desconocido|desconocido|none|null)$/i.test(name)) return ""
+  if (/\b(?:lyrics?|letra|tv|channel|canal|records?\s+channel|nightcore|karaoke|uploader)$/i.test(name)) return ""
+  if (/https?:|www\.|\.com\b/i.test(name) || describesVersion(name, true)) return ""
+  return name
 }
 
 // The whole tag is read: frames can come in any order, and the artist is sometimes saved after a large cover.
 // Tags larger than this are only read as far as HEAD
 const MAX_TAG = 4 * 1024 * 1024
 
-async function readHead(uri: string, whole: boolean) {
+// An MP4 "moov" atom also holds the tables of the sound, a few megabytes for a long song
+const MAX_MOOV = 12 * 1024 * 1024
+
+async function readHead(uri: string, whole: boolean): Promise<FoundTag | null> {
   let handle: ReturnType<File["open"]> | null = null
   try {
     handle = new File(uri).open(FileMode.ReadOnly)
     let head = await handle.readBytes(HEAD)
+    // Other formats keep their tags their own way (containers.ts)
+    if (isMp4(head)) {
+      const h = handle
+      const moov = await findMoov(h.size ?? 0, async (at) => {
+        h.offset = at
+        return h.readBytes(16)
+      })
+      if (!moov || moov.length > MAX_MOOV) return null
+      h.offset = moov.at + 8
+      return parseMp4Moov(await h.readBytes(moov.length - 8))
+    }
+    const ogg = head[0] === 0x4f && head[1] === 0x67 && head[2] === 0x67 && head[3] === 0x53
+    const flac = head[0] === 0x66 && head[1] === 0x4c && head[2] === 0x61 && head[3] === 0x43
+    if (ogg || flac) {
+      // A cover picture makes the comments long: read further when it is wanted
+      if (whole && (handle.size ?? 0) > HEAD) {
+        handle.offset = 0
+        head = await handle.readBytes(Math.min(handle.size ?? MAX_TAG, MAX_TAG))
+      }
+      return ogg ? parseOgg(head) : parseFlac(head)
+    }
     if (head[0] === 0x49 && head[1] === 0x44 && head[2] === 0x33 && head.length >= 10) {
       const size = 10 + synchsafe(head, 6)
       if (size > head.length && size <= MAX_TAG) {

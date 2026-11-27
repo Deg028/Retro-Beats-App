@@ -6,6 +6,7 @@ import { SKIP_LABEL, SkipReason } from "../library/files"
 import { startActivityAsync } from "expo-intent-launcher"
 import { folderLabel, pathLabel } from "../library/scan"
 import { DEFAULT_MIN_SECONDS, DeviceLibrary } from "../library/useDeviceLibrary"
+import { slowRequests } from "../online/http"
 import { AuditReport, SongInfo } from "../online/useSongInfo"
 import { PlayerApi } from "../usePlayer"
 
@@ -256,6 +257,22 @@ export default function Scan({ lib, player, info, onOpenHome }: { lib: DeviceLib
                 {info.bulkError}
               </T>
             )}
+          </Surface>
+        </View>
+      )}
+
+      {slowRequests.length > 0 && (
+        <View style={{ gap: 10 }}>
+          <T variant="title">Servicios lentos</T>
+          <Surface style={{ padding: 12, gap: 6 }}>
+            <T variant="caption" color={theme.c.textMuted}>
+              Las últimas consultas a internet que tardaron más de 2,5 segundos. Si un servicio aparece mucho, es él el que hace esperar a las letras o carátulas.
+            </T>
+            {slowRequests.slice(0, 6).map((r) => (
+              <T key={`${r.at}-${r.path}`} variant="caption" numberOfLines={1} color={theme.c.text} style={{ textTransform: "none" }}>
+                {clock(r.at)} · {r.host} · {(r.ms / 1000).toFixed(1)} s{r.status === "error" ? " · sin respuesta" : r.status >= 400 ? ` · error ${r.status}` : ""}
+              </T>
+            ))}
           </Surface>
         </View>
       )}

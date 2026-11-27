@@ -14,7 +14,7 @@ async function gate() {
 }
 
 // Albums that gather songs from others, or sell a song as a film's: not the cover the song first had
-const REISSUE = /hits|greatest|best of|essential|collection|soundtrack|anthology|ultimate|live|remix|karaoke|tribute|covers?|playlist|mix$/i
+const REISSUE = /hits|greatest|best of|essential|collection|soundtrack|anthology|ultimate|live|remix|karaoke|tribute|\bcovers?\b|playlist|mix$/i
 
 const sameArtist = (a: string, b: string) => !!a && !!b && (a === b || a.includes(b) || b.includes(a))
 

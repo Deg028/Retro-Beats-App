@@ -4,7 +4,7 @@ import { fmt, lengthSuffix, Song } from "../data"
 import { isJapanese, JAPANESE } from "../alphabet"
 import AlphabetList from "../components/AlphabetList"
 import { Button, Cover, Icon, IconButton, Press, Surface, T, textStyle } from "../components/ui"
-import { normalize } from "../library/names"
+import { findIn, searchKey, searchWords, useDebounced, useSearchIndex } from "../search"
 import { MAX_NAME, Playlist, PlaylistsApi } from "../playlists"
 import { useTheme } from "../themes/ThemeContext"
 import { PlayerApi } from "../usePlayer"
@@ -64,13 +64,14 @@ export default function Playlists({ playlists, player, onOpenPlayer }: { playlis
   }, [open, creating, picking, renaming])
 
   const byId = useMemo(() => new Map(player.songs.map((s) => [s.id, s])), [player.songs])
+  const findSettled = useDebounced(find)
 
   if (open && picking) return <Picker list={open} songs={player.songs} playlists={playlists} onDone={() => setPicking(false)} />
   if (open) {
     const all = open.songIds.map((id) => byId.get(id)).filter((s): s is Song => !!s)
     const total = all.reduce((sum, s) => sum + s.duration, 0)
-    const words = normalize(find).split(" ").filter(Boolean)
-    const songs = words.length ? all.filter((s) => words.every((w) => normalize(`${s.title} ${s.artist}`).includes(w))) : all
+    const words = searchWords(findSettled)
+    const songs = words.length ? all.filter((s) => words.every((w) => searchKey(`${s.title} ${s.artist}`).includes(w))) : all
     return (
       <View style={{ flex: 1 }}>
         <View style={styles.head}>
@@ -280,12 +281,12 @@ function PlaylistRow({ list, songs, onOpen }: { list: Playlist; songs: Map<numbe
 function Picker({ list, songs, playlists, onDone }: { list: Playlist; songs: Song[]; playlists: PlaylistsApi; onDone: () => void }) {
   const theme = useTheme()
   const [query, setQuery] = useState("")
-  const shown = useMemo(() => {
-    const words = normalize(query).split(" ").filter(Boolean)
-    const all = [...songs].sort((a, b) => a.title.localeCompare(b.title))
-    return words.length ? all.filter((s) => words.every((w) => normalize(`${s.title} ${s.artist}`).includes(w))) : all
-  }, [songs, query])
+  const asked = useDebounced(query)
+  const sorted = useMemo(() => [...songs].sort((a, b) => a.title.localeCompare(b.title)), [songs])
+  const index = useSearchIndex(sorted)
+  const shown = useMemo(() => findIn(index, asked) ?? sorted, [index, asked, sorted])
   const inList = new Set(list.songIds)
+  const present = useMemo(() => new Set(songs.map((s) => s.id)), [songs])
   return (
     <View style={{ flex: 1 }}>
       <View style={styles.head}>
@@ -293,7 +294,7 @@ function Picker({ list, songs, playlists, onDone }: { list: Playlist; songs: Son
           <T variant="label" color={theme.c.textMuted}>
             Agregar a «{list.name}»
           </T>
-          <T variant="title">{songCount(list.songIds.filter((id) => songs.some((s) => s.id === id)).length)}</T>
+          <T variant="title">{songCount(list.songIds.filter((id) => present.has(id)).length)}</T>
         </View>
         <Button label="Listo" icon="check" onPress={onDone} />
       </View>

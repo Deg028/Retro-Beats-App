@@ -8,6 +8,9 @@ import { readLyricsFile } from "./local"
 import { lyricsHaveJapanese, romanise, translateTitle } from "./romaji"
 import { sleep } from "./http"
 import { lookup, saveCover } from "./lookup"
+
+// Files whose tags the app can read (ID3 in MP3, atoms in MP4, Vorbis comments in Ogg and FLAC)
+const TAGGED = /\.(?:mp3|m4a|m4b|mp4|opus|ogg|oga|flac)$/i
 import { alignJapanese, japaneseSegments, looksLikeRomaji, mergeJapanese } from "./japanese"
 import { estimateTimes, findJapanesePlain, splitLyrics, tidyLyrics } from "./lrclib"
 import { findJapaneseText } from "./netease"
@@ -147,7 +150,7 @@ export function useSongInfo(store: InfoStore, current: Song | null) {
     const now = Date.now()
     for (const song of songs) {
       const e = entriesRef.current[song.id]
-      if (!song.uri || !/\.mp3$/i.test(song.file ?? "") || e?.embeddedLyricsAt || e?.lyrics || e?.manualLyrics) continue
+      if (!song.uri || !TAGGED.test(song.file ?? "") || e?.embeddedLyricsAt || e?.lyrics || e?.manualLyrics) continue
       const text = await readEmbeddedLyrics(song.uri)
       const { synced, plain } = splitLyrics(text ?? "")
       // A few words in the tag are a note, not the lyrics
@@ -385,7 +388,7 @@ export function useSongInfo(store: InfoStore, current: Song | null) {
     const found: Record<number, Partial<Entry>> = {}
     for (const song of songs) {
       const e = entriesRef.current[song.id]
-      if (!song.uri || !/\.mp3$/i.test(song.file ?? "") || e?.embeddedAt || typeof e?.cover === "string" || typeof e?.thumb === "string") continue
+      if (!song.uri || !TAGGED.test(song.file ?? "") || e?.embeddedAt || typeof e?.cover === "string" || typeof e?.thumb === "string") continue
       let embedded: string | null = null
       const picture = await readPicture(song.uri)
       if (picture) {
