@@ -1,5 +1,5 @@
 import { lazy, ReactNode, Suspense, useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react"
-import { Animated, BackHandler, Easing, PanResponder, Pressable, StyleSheet, useWindowDimensions, View } from "react-native"
+import { Animated, BackHandler, Easing, PanResponder, Platform, Pressable, StyleSheet, useWindowDimensions, View } from "react-native"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { StatusBar } from "expo-status-bar"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
@@ -335,7 +335,7 @@ function Shell({ player, lib, info, playlists, listening }: { player: PlayerApi;
             </T>
           </Pressable>
         )}
-        {tab === "home" && !listening.ready && info.snaptubeKnown && !info.snaptubeLinked && snapDismissed === false && player.library.length > 0 && (
+        {tab === "home" && Platform.OS !== "web" && !listening.ready && info.snaptubeKnown && !info.snaptubeLinked && snapDismissed === false && player.library.length > 0 && (
           <View style={[styles.notice, { backgroundColor: theme.c.surface2, borderColor: theme.c.border, borderWidth: Math.max(1, theme.border), borderRadius: theme.radius.md, gap: 10 }]}>
             <Pressable
               onPress={() => info.importThumbnails(player.library, true).then(() => info.enrichAll(player.library))}

@@ -1,6 +1,7 @@
 import { normalize, SearchTerms } from "../library/names"
 import { getJson, sleep } from "./http"
 import { Release, sameTitle } from "./musicbrainz"
+import { Platform } from "react-native"
 
 type Hit = { title?: string; title_short?: string; duration?: number; artist?: { name?: string }; album?: { title?: string; cover_xl?: string } }
 
@@ -20,6 +21,8 @@ const sameArtist = (a: string, b: string) => !!a && !!b && (a === b || a.include
  * and internet music). The same rules as there: an artist that matches, or the exact title and the same length.
  */
 export async function findDeezerCover(attempts: SearchTerms[], duration: number): Promise<Release | null> {
+  // Its server does not answer pages in a browser (no CORS header): only the phone asks it
+  if (Platform.OS === "web") return null
   for (const terms of attempts) {
     if (!terms.artist && !(duration > 0)) continue
     const title = normalize(terms.title)

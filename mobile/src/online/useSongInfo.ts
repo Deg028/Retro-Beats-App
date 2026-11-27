@@ -15,6 +15,7 @@ import { findJapaneseText } from "./netease"
 import { readThumbnails, saveThumbnail, SNAPTUBE_HINT } from "./snaptube"
 import { Entry, InfoStore } from "./store"
 import { isSnaptubeFile, LYRICS_V, LyricsSource, reviewLyrics, SOURCES_V, Review, wanted } from "./lyricsPolicy"
+import { Platform } from "react-native"
 // Files whose tags the app can read (ID3 in MP3, atoms in MP4, Vorbis comments in Ogg and FLAC)
 const TAGGED = /\.(?:mp3|m4a|m4b|mp4|opus|ogg|oga|flac)$/i
 
@@ -146,6 +147,9 @@ export function useSongInfo(store: InfoStore, current: Song | null) {
 
   /** Lyrics saved inside the MP3 (many downloads carry them) are read once, so they show with no search at all. */
   const importEmbeddedLyrics = async (songs: Song[]) => {
+    // The browser version has no files of its own to read (the PC preview plays sample songs)
+    if (Platform.OS === "web") return
+
     const found: Record<number, Partial<Entry>> = {}
     const now = Date.now()
     for (const song of songs) {
@@ -214,6 +218,9 @@ export function useSongInfo(store: InfoStore, current: Song | null) {
 
   /** Lyrics files saved beside songs are read once, so they show without playing the song first. */
   const importLyricsFiles = async (songs: Song[]) => {
+    // The browser version has no files of its own to read (the PC preview plays sample songs)
+    if (Platform.OS === "web") return
+
     for (const song of songs) {
       const uri = song.lyricsUri
       if (!uri) continue
@@ -370,6 +377,9 @@ export function useSongInfo(store: InfoStore, current: Song | null) {
    * again instead of showing a broken picture.
    */
   const forgetMissingFiles = () => {
+    // The browser version has no files of its own to read (the PC preview plays sample songs)
+    if (Platform.OS === "web") return
+
     const fix: Record<number, Partial<Entry>> = {}
     for (const [key, e] of Object.entries(entriesRef.current)) {
       const gone = (uri?: string | null) => typeof uri === "string" && uri.startsWith("file:") && !new File(uri).exists
@@ -403,6 +413,9 @@ export function useSongInfo(store: InfoStore, current: Song | null) {
 
   /** Copies the picture saved inside each MP3 that has no cover yet, so it shows without asking the internet. */
   const importEmbedded = async (songs: Song[]) => {
+    // The browser version has no files of its own to read (the PC preview plays sample songs)
+    if (Platform.OS === "web") return
+
     const dir = new Directory(Paths.document, "covers")
     const found: Record<number, Partial<Entry>> = {}
     for (const song of songs) {

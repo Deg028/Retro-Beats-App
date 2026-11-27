@@ -50,6 +50,9 @@ export const TabBar = memo(function TabBar({ screen, onChange, bottom, onSwipeUp
   const { width } = useWindowDimensions()
   const notched = theme.nav === "blocks"
   const dock = theme.shadow === "soft" ? theme.c.surface : theme.c.surface2
+  // The open tab's name is in the accent, unless the accent hardly shows on the dock (Arcade's crimson on night blue)
+  const hex = /^#[0-9a-f]{6}$/i
+  const lit = !hex.test(theme.c.accent) || !hex.test(dock) || contrast(theme.c.accent, dock) >= 3 ? theme.c.accent : theme.c.highlight
   // The tab under the finger while it slides along the bar
   const [hover, setHover] = useState<number | null>(null)
   // The tab just chosen, held until `screen` changes: leaving the player keeps `screen` on «Canción» while the player
@@ -152,7 +155,7 @@ export const TabBar = memo(function TabBar({ screen, onChange, bottom, onSwipeUp
         ]}
       >
         {TABS.map((t, i) => (
-          <TabItem key={t.key} tab={t} index={i} pos={pos} on={active === i} onPress={() => choose(i)} />
+          <TabItem key={t.key} tab={t} index={i} pos={pos} on={active === i} onPress={() => choose(i)} lit={lit} />
         ))}
         {/* The dip lives inside the dock, so the dock's own corners clip it at the first and last tab */}
         {dockWidth > 0 && (
@@ -196,6 +199,20 @@ export const TabBar = memo(function TabBar({ screen, onChange, bottom, onSwipeUp
   )
 })
 
+/** Relative luminance of a "#rrggbb" colour, for contrast */
+function luminance(hex: string) {
+  const n = parseInt(hex.replace("#", "").slice(0, 6), 16)
+  const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+    const c = v / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2]
+}
+const contrast = (a: string, b: string) => {
+  const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p)
+  return (x + 0.05) / (y + 0.05)
+}
+
 /** 1 while the marker is on tab `i`, fading to 0 as it moves half a tab away */
 const near = (pos: Animated.Value, i: number) => pos.interpolate({ inputRange: [i - 0.6, i, i + 0.6], outputRange: [0, 1, 0], extrapolate: "clamp" })
 
@@ -203,7 +220,7 @@ const near = (pos: Animated.Value, i: number) => pos.interpolate({ inputRange: [
  * One tab: its icon over its name. As the marker arrives, the icon here fades out (it is lifted into the marker) and
  * the name fades to the accent colour; both follow the marker's position, so they cross-fade with the slide.
  */
-function TabItem({ tab, index, pos, on, onPress }: { tab: (typeof TABS)[number]; index: number; pos: Animated.Value; on: boolean; onPress: () => void }) {
+function TabItem({ tab, index, pos, on, onPress, lit }: { tab: (typeof TABS)[number]; index: number; pos: Animated.Value; on: boolean; onPress: () => void; lit: string }) {
   const theme = useTheme()
   const here = useMemo(() => near(pos, index), [pos, index])
   const away = useMemo(() => Animated.subtract(1, here), [here])
@@ -226,7 +243,7 @@ function TabItem({ tab, index, pos, on, onPress }: { tab: (typeof TABS)[number];
           {tab.label}
         </T>
         <Animated.View style={[StyleSheet.absoluteFill, { opacity: here }]}>
-          <T variant="label" numberOfLines={1} color={theme.c.accent} style={label}>
+          <T variant="label" numberOfLines={1} color={lit} style={label}>
             {tab.label}
           </T>
         </Animated.View>

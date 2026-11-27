@@ -2,6 +2,7 @@ import type { LyricLine } from "../data"
 import { normalize, SearchTerms } from "../library/names"
 import { expandChorus, LyricsMatch, parseLrc, singleLanguage } from "./lrclib"
 import { NetworkError, shared, trace } from "./http"
+import { Platform } from "react-native"
 
 // NetEase Cloud Music has no official public API: these are the same address the web player uses, open to anyone
 // and without a key. It is only asked when LRCLIB has nothing, and left alone for a while after a failure.
@@ -60,6 +61,8 @@ const plainTitle = (s: string) => s.normalize("NFKC").toLowerCase().replace(/[\s
  * "offline" when the service could not be reached.
  */
 export async function findJapaneseText(segments: string[], duration: number): Promise<{ lines: LyricLine[]; duration: number } | null | "offline"> {
+  // Its server does not answer pages in a browser (no CORS header): only the phone asks it
+  if (Platform.OS === "web") return null
   if (Date.now() < restUntil) return "offline"
   try {
     for (const title of segments) {
@@ -91,6 +94,8 @@ export async function findJapaneseText(segments: string[], duration: number): Pr
  * there is none or the service cannot be reached.
  */
 export async function findNeteaseLyrics(attempts: SearchTerms[], duration: number): Promise<LyricsMatch | null> {
+  // Its server does not answer pages in a browser (no CORS header): only the phone asks it
+  if (Platform.OS === "web") return null
   if (Date.now() < restUntil) return null
   try {
     for (const terms of attempts) {

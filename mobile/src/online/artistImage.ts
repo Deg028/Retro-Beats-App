@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage"
 import { useEffect, useState } from "react"
 import { normalize } from "../library/names"
 import { getJson } from "./http"
+import { Platform } from "react-native"
 
 type Hit = { name?: string; picture_xl?: string; picture_big?: string; nb_fan?: number }
 
@@ -14,6 +15,8 @@ const ON_KEY = "retro-beats:online-on"
  * The name has to match: «Kasane Teto» finds «Kasane Teto», not a similar one. The answer, also «none», is kept on the phone.
  */
 export async function findArtistImage(name: string): Promise<string | null> {
+  // Its server does not answer pages in a browser (no CORS header): only the phone asks it
+  if (Platform.OS === "web") return null
   const key = KEY + normalize(name)
   try {
     if ((await AsyncStorage.getItem(ON_KEY)) === "0") return null

@@ -1,4 +1,5 @@
 import { Platform } from "react-native"
+import { SAMPLE_AUDIO } from "./samples"
 import { Asset, AssetField, getPermissionsAsync, MediaType, Query, requestPermissionsAsync } from "expo-media-library"
 import { Directory } from "expo-file-system"
 import { AUDIO_EXTENSIONS, extensionOf, RawFile } from "./files"
@@ -52,7 +53,11 @@ export async function scanFiles(onProgress: (n: number) => void): Promise<RawFil
 /** Stand-in for the phone's index when the app runs in a browser, where there is no media library. */
 function sampleFiles(): RawFile[] {
   const day = 86_400_000
-  const song = (i: number, name: string, duration: number | null): RawFile => ({ uri: `sample://${i}`, name, duration, added: Date.now() - (30 - i) * day })
+  // The songs among them play a demo track in the browser (samples.web.ts); the rest show what the scan leaves out
+  const song = (i: number, name: string, duration: number | null): RawFile => {
+    const audio = duration && duration > 60 && SAMPLE_AUDIO[i - 1]
+    return { uri: audio ? audio.uri : `sample://${i}`, name, duration: audio ? audio.duration : duration, added: Date.now() - (30 - i) * day }
+  }
   return [
     song(1, "01 - Estrella Fugaz - Cometa de Cristal.mp3", 214),
     song(2, "02 - Estrella Fugaz - Marea Baja.mp3", 187),
