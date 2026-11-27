@@ -1,4 +1,4 @@
-import { useRef, useState } from "react"
+import { lazy, Suspense, useRef, useState } from "react"
 import { Alert, ScrollView, ScrollViewInstance, StyleSheet, TextInput, useWindowDimensions, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import * as Clipboard from "expo-clipboard"
@@ -8,9 +8,10 @@ import { useTheme } from "../../themes/ThemeContext"
 import { SongInfo } from "../../online/useSongInfo"
 import { looksLikeRomaji } from "../../online/japanese"
 import { lyricsToText } from "../../online/lrclib"
-import { LyricsWebSheet } from "./LyricsWebSheet"
 import { SharedLyricsSheet } from "./SharedLyricsSheet"
 import { Sheet, useKeyboardHeight } from "./shared"
+
+const LyricsWebSheet = lazy(() => import("./LyricsWebSheet").then((m) => ({ default: m.LyricsWebSheet })))
 
 /**
  * Lets the person correct what the app got wrong: the title and artist (the databases then never replace them) and the
@@ -189,15 +190,20 @@ export function InfoSheet({ song, info, visible, onClose, onDelete }: { song: So
         <Button label="Quitar de la app" variant="danger" icon="close" onPress={() => confirmDelete(false)} />
         <Button label="Borrar del teléfono" variant="danger" icon="close" onPress={() => confirmDelete(true)} />
       </ScrollView>
-      <LyricsWebSheet
-        song={song}
-        visible={searching}
-        onClose={() => setSearching(false)}
-        onText={(text) => {
-          setSearching(false)
-          setFound(text)
-        }}
-      />
+      {/* The web browser is only loaded when a search is opened */}
+      {searching && (
+        <Suspense fallback={null}>
+          <LyricsWebSheet
+            song={song}
+            visible
+            onClose={() => setSearching(false)}
+            onText={(text) => {
+              setSearching(false)
+              setFound(text)
+            }}
+          />
+        </Suspense>
+      )}
       <SharedLyricsSheet text={found} song={song} info={info} onClose={() => setFound(null)} />
     </Sheet>
   )

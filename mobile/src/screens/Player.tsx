@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useMemo, useState } from "react"
+import { lazy, ReactNode, Suspense, useEffect, useMemo, useState } from "react"
 import { ActivityIndicator, Animated, Easing, Pressable, ScrollView, StyleSheet, TextStyle, useWindowDimensions, View } from "react-native"
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
@@ -17,8 +17,9 @@ import { useTheme } from "../themes/ThemeContext"
 import { PlayerApi, usePlaybackTime } from "../usePlayer"
 import { AddToPlaylistSheet } from "./Playlists"
 import { InfoSheet } from "./player/InfoSheet"
-import { TapSyncSheet } from "./player/TapSyncSheet"
 import { HoldSeek, InterludeImage, LyricsWindow, QueueSheet, shareSong, useDismiss, useSeek, useSwipe, useTimeLabels } from "./player/shared"
+
+const TapSyncSheet = lazy(() => import("./player/TapSyncSheet").then((m) => ({ default: m.TapSyncSheet })))
 
 /** Height of the lyrics window: room for four short lines, or two that wrap */
 const LYRICS_H = 168
@@ -369,6 +370,7 @@ export default function Player({
         />
       )}
       {sheet === "tapsync" && (
+        <Suspense fallback={null}>
         <TapSyncSheet
           song={song}
           lines={tapSyncLines(song)}
@@ -380,6 +382,7 @@ export default function Player({
             setSheet(null)
           }}
         />
+        </Suspense>
       )}
       <QueueSheet player={player} visible={sheet === "queue"} onClose={() => setSheet(null)} />
       <AddToPlaylistSheet visible={sheet === "playlists"} onClose={() => setSheet(null)} song={song} playlists={playlists} />

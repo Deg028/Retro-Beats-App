@@ -1,11 +1,12 @@
-import { useEffect, useReducer, useState } from "react"
+import { lazy, Suspense, useEffect, useReducer, useState } from "react"
 import { ScrollView, StyleSheet, View } from "react-native"
 import { Button, Chip, IconButton, Press, Surface, T } from "../components/ui"
 import { formatListening, monthsWithData, Period, periodLabel, periodOf, Ranked, shiftPeriod, summarize } from "../recap"
 import { useTheme } from "../themes/ThemeContext"
 import { Listening } from "../useListening"
 import { PlayerApi } from "../usePlayer"
-import Rewind from "./Rewind"
+
+const Rewind = lazy(() => import("./Rewind"))
 
 const TOP = 10
 
@@ -19,6 +20,9 @@ export default function Recap({ listening, player, initial, celebrate }: { liste
   const [kind, setKind] = useState<Period["kind"]>(initial?.kind ?? "month")
   const [period, setPeriod] = useState<Period>(initial ?? periodOf("month", today))
   const [rewind, setRewind] = useState(!!celebrate)
+  // The Rewind is loaded the first time it is opened, and stays loaded so it can close with its animation
+  const [rewindUsed, setRewindUsed] = useState(!!celebrate)
+  if (rewind && !rewindUsed) setRewindUsed(true)
   // The time of the song that is playing keeps growing while this is open
   const [, refresh] = useReducer((n: number) => n + 1, 0)
   useEffect(() => {
@@ -108,7 +112,11 @@ export default function Recap({ listening, player, initial, celebrate }: { liste
       ) : (
         <>
           {period.kind === "year" && summary.songs.length > 0 && <Button label={`Ver tu Rewind ${period.key}`} icon="play" onPress={() => setRewind(true)} />}
-          <Rewind year={period.key} summary={summary} visible={rewind && period.kind === "year" && summary.songs.length > 0} onClose={() => setRewind(false)} />
+          {rewindUsed && (
+            <Suspense fallback={null}>
+              <Rewind year={period.key} summary={summary} visible={rewind && period.kind === "year" && summary.songs.length > 0} onClose={() => setRewind(false)} />
+            </Suspense>
+          )}
           <Surface style={{ padding: 18, gap: 4, backgroundColor: theme.c.accent }}>
             <T variant="label" color={theme.c.onAccent}>
               Tiempo escuchado

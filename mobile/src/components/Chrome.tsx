@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react"
+import { memo, useEffect, useMemo, useRef, useState } from "react"
 import { Animated, Easing, PanResponder, StyleSheet, useWindowDimensions, View } from "react-native"
 import { Marquee } from "./Marquee"
 import { Equalizer } from "./Pixel"
@@ -33,7 +33,9 @@ const TOP = 32
  * slide eases out, the marker dips a little halfway, and the icons and names cross-fade with its position. Besides tapping a button, the person can slide a finger along the dock: the marker follows the
  * finger and the tab under it opens on release. A drag upwards opens the player.
  */
-export function TabBar({ screen, onChange, bottom, onSwipeUp }: { screen: Screen; onChange: (s: Screen) => void; bottom: number; onSwipeUp?: () => void }) {
+// Drawn again only when its own props change (not on every second of the song); the animated values below are made
+// once, so a redraw does not rebuild the native animation nodes
+export const TabBar = memo(function TabBar({ screen, onChange, bottom, onSwipeUp }: { screen: Screen; onChange: (s: Screen) => void; bottom: number; onSwipeUp?: () => void }) {
   const theme = useTheme()
   const { width } = useWindowDimensions()
   const notched = theme.nav === "blocks"
@@ -64,7 +66,9 @@ export function TabBar({ screen, onChange, bottom, onSwipeUp }: { screen: Screen
   }, [active, pos])
   const slot = (dockWidth - DOCK_PAD * 2) / TABS.length
   // Halfway between two tabs the marker sinks a little into the dip and comes back up at the new tab
-  const travel = Animated.modulo(pos, 1).interpolate({ inputRange: [0, 0.5, 1], outputRange: [1, 0.86, 1] })
+  const travel = useMemo(() => Animated.modulo(pos, 1).interpolate({ inputRange: [0, 0.5, 1], outputRange: [1, 0.86, 1] }), [pos])
+  const moved = useMemo(() => Animated.multiply(pos, slot), [pos, slot])
+  const markerIcons = useMemo(() => TABS.map((_, i) => near(pos, i)), [pos])
   const latest = useRef({ screen, onChange, onSwipeUp, width, glide })
   useEffect(() => {
     latest.current = { screen, onChange, onSwipeUp, width, glide }
@@ -144,7 +148,7 @@ export function TabBar({ screen, onChange, bottom, onSwipeUp }: { screen: Screen
         {dockWidth > 0 && (
           <Animated.View
             pointerEvents="none"
-            style={[styles.notchLayer, { left: DOCK_PAD + slot / 2 - span / 2, top: -NOTCH / 2, width: span, transform: [{ translateX: Animated.multiply(pos, slot) }] }]}
+            style={[styles.notchLayer, { left: DOCK_PAD + slot / 2 - span / 2, top: -NOTCH / 2, width: span, transform: [{ translateX: moved }] }]}
           >
             <View style={{ position: "absolute", left: FILLET, top: 0, width: NOTCH, height: NOTCH, borderRadius: NOTCH / 2, backgroundColor: bg }} />
             {/* Rounded shoulders where the dip meets the top edge of the dock */}
@@ -167,7 +171,7 @@ export function TabBar({ screen, onChange, bottom, onSwipeUp }: { screen: Screen
               left: firstCentre - DOT / 2,
               top: TOP - LIFT - DOT / 2,
               backgroundColor: theme.c.accent,
-              transform: [{ translateX: Animated.multiply(pos, slot) }, { scale: travel }],
+              transform: [{ translateX: moved }, { scale: travel }],
             },
             // Glowing themes light the marker up; the others keep it a clean disc
             theme.shadow === "glow" && { shadowColor: theme.c.accent, shadowOpacity: 0.8, shadowRadius: 12, elevation: 8 },
@@ -175,7 +179,7 @@ export function TabBar({ screen, onChange, bottom, onSwipeUp }: { screen: Screen
         >
           {/* Every tab's icon is in the marker and each one fades in as the marker reaches its tab */}
           {TABS.map((t, i) => (
-            <Animated.View key={t.key} style={[StyleSheet.absoluteFill, styles.centre, { opacity: near(pos, i) }]}>
+            <Animated.View key={t.key} style={[StyleSheet.absoluteFill, styles.centre, { opacity: markerIcons[i] }]}>
               <Icon name={t.icon} size={24} color={theme.c.onAccent} />
             </Animated.View>
           ))}
@@ -183,7 +187,7 @@ export function TabBar({ screen, onChange, bottom, onSwipeUp }: { screen: Screen
       )}
     </View>
   )
-}
+})
 
 /** 1 while the marker is on tab `i`, fading to 0 as it moves half a tab away */
 const near = (pos: Animated.Value, i: number) => pos.interpolate({ inputRange: [i - 0.6, i, i + 0.6], outputRange: [0, 1, 0], extrapolate: "clamp" })
@@ -194,7 +198,8 @@ const near = (pos: Animated.Value, i: number) => pos.interpolate({ inputRange: [
  */
 function TabItem({ tab, index, pos, on, onPress }: { tab: (typeof TABS)[number]; index: number; pos: Animated.Value; on: boolean; onPress: () => void }) {
   const theme = useTheme()
-  const here = near(pos, index)
+  const here = useMemo(() => near(pos, index), [pos, index])
+  const away = useMemo(() => Animated.subtract(1, here), [here])
   const label = { fontSize: Math.min(theme.type.label.size, 11) }
   return (
     <Press
@@ -206,7 +211,7 @@ function TabItem({ tab, index, pos, on, onPress }: { tab: (typeof TABS)[number];
       accessibilityState={{ selected: on }}
       style={styles.tab}
     >
-      <Animated.View style={{ opacity: Animated.subtract(1, here) }}>
+      <Animated.View style={{ opacity: away }}>
         <Icon name={tab.icon} size={24} color={theme.c.textMuted} />
       </Animated.View>
       <View>

@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react"
+import { lazy, ReactNode, Suspense, useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { Animated, BackHandler, Easing, PanResponder, Pressable, StyleSheet, useWindowDimensions, View } from "react-native"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { StatusBar } from "expo-status-bar"
@@ -11,15 +11,13 @@ import { Drawer } from "./src/components/Drawer"
 import { useThemeIcon } from "./src/themeIcon"
 import { tick } from "./src/haptics"
 import Intro from "./src/components/Intro"
-import { motion, T } from "./src/components/ui"
+import { motion, SkeletonRows, T } from "./src/components/ui"
 import Home, { Section, sectionLists } from "./src/screens/Home"
 import { SleepSheet, sleepLabel } from "./src/screens/player/shared"
 import { SharedLyricsSheet } from "./src/screens/player/SharedLyricsSheet"
 import { SharedTextProvider, useSharedText } from "./src/sharedText"
 import Player from "./src/screens/Player"
 import Playlists from "./src/screens/Playlists"
-import Recap from "./src/screens/Recap"
-import Scan from "./src/screens/Scan"
 import Themes from "./src/screens/Themes"
 import { DeviceLibrary, useDeviceLibrary } from "./src/library/useDeviceLibrary"
 import { ArtProvider } from "./src/components/Art"
@@ -33,6 +31,11 @@ import { useNowPlaying } from "./src/useNowPlaying"
 import { useRecapNotice } from "./src/useRecapNotice"
 import { ThemeProvider, useThemeControl } from "./src/themes/ThemeContext"
 import { colors } from "./src/theme"
+
+// Screens opened now and then are loaded the first time they are opened, not at start-up (the web version also
+// gets them as separate files)
+const Recap = lazy(() => import("./src/screens/Recap"))
+const Scan = lazy(() => import("./src/screens/Scan"))
 
 const SNAP_DISMISSED_KEY = "retro-beats:snaptube-notice-dismissed"
 
@@ -253,7 +256,15 @@ function Shell({ player, lib, info, playlists, listening }: { player: PlayerApi;
     dragY.setValue(0)
     if (close) closePlayer()
     else settlePlayer()
-  }
+  }  // The tab bar gets the same two functions on every draw, so it is only drawn again when the open tab changes
+  const barLatest = useRef({ go, up: () => !playerOpen && !menuOpen && go("player") })
+  useEffect(() => {
+    barLatest.current = { go, up: () => !playerOpen && !menuOpen && go("player") }
+  })
+  const barGo = useCallback((next: Screen) => barLatest.current.go(next), [])
+  const barUp = useCallback(() => barLatest.current.up(), [])
+
+
   /** Opens the recap of a month or year that ended (from the notice on Inicio or the system notification); a year opens its Rewind */
   const openRecap = (period: Period) => {
     setRecapStart(period)
@@ -308,9 +319,9 @@ function Shell({ player, lib, info, playlists, listening }: { player: PlayerApi;
         <Animated.View {...pager} style={[{ flex: 1 }, screenMotion]}>
           {keep("home", <Home player={player} lib={lib} section={section} onOpenPlayer={() => go("player")} onOpenMenu={() => setMenuOpen(true)} onOpenScan={() => go("scan")} />)}
           {keep("themes", <Themes />)}
-          {keep("recap", <Recap key={recapKey} listening={listening} player={player} initial={recapStart} celebrate={recapStart?.kind === "year"} />)}
+          {keep("recap", <Suspense fallback={<LazyFallback />}><Recap key={recapKey} listening={listening} player={player} initial={recapStart} celebrate={recapStart?.kind === "year"} /></Suspense>)}
           {keep("playlists", <Playlists playlists={playlists} player={player} onOpenPlayer={() => go("player")} />)}
-          {keep("scan", <Scan lib={lib} player={player} info={info} onOpenHome={() => go("home")} />)}
+          {keep("scan", <Suspense fallback={<LazyFallback />}><Scan lib={lib} player={player} info={info} onOpenHome={() => go("home")} /></Suspense>)}
         </Animated.View>
         {tab === "home" && listening.ready && (
           <Pressable
@@ -367,7 +378,7 @@ function Shell({ player, lib, info, playlists, listening }: { player: PlayerApi;
             <MiniPlayer player={player} onOpen={() => go("player")} />
           </Animated.View>
           <View onLayout={(e) => setBarHeight(e.nativeEvent.layout.height)}>
-            <TabBar screen={playerOpen ? "player" : tab} onChange={go} bottom={insets.bottom} onSwipeUp={() => !playerOpen && !menuOpen && go("player")} />
+            <TabBar screen={playerOpen ? "player" : tab} onChange={barGo} bottom={insets.bottom} onSwipeUp={barUp} />
           </View>
         </View>
       </View>
@@ -480,6 +491,15 @@ function Main() {
         <Shell player={player} lib={lib} info={info} playlists={playlists} listening={listening} />
       </ThemeProvider>
     </ArtProvider>
+  )
+}
+
+/** What a screen loaded on first use shows for the moment it takes */
+function LazyFallback() {
+  return (
+    <View style={{ padding: 16 }}>
+      <SkeletonRows count={5} />
+    </View>
   )
 }
 
