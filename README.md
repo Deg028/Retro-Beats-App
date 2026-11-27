@@ -6,13 +6,14 @@ Reproductor de música para Android hecho con Expo (React Native). Toca la músi
 - Los APK están en [`apk/`](apk/); el último es `RetroBeats-0.2.8-alpha.apk`.
 - El detalle completo de cada cambio y de cada prueba está en [AGENTS.md](AGENTS.md). Este archivo es el resumen para retomar el trabajo en otra sesión.
 
-**Última actualización de este resumen: 27 de noviembre de 2026.**
+**Última actualización de este resumen: 27 de noviembre de 2026 (segunda tanda).**
 
 ## Cómo retomar
 
 1. `git pull`, luego `git lfs pull` (las imágenes y los APK van por Git LFS).
 2. `cd mobile && npm install`.
 3. Para probar cambios de código: `npx expo start` y abrir con Expo Go en el teléfono (ADB inalámbrico, ver «New machine setup» en AGENTS.md).
+   - **Sin teléfono:** `npm run web:preview` y abrir http://localhost:8090 en el navegador, mejor con la vista de móvil de las herramientas de desarrollo. Funciona con canciones de ejemplo que suenan, no con tu música ni tus archivos. También sirve `npx expo start --web`, que se recarga al guardar.
 4. Antes de cada commit: `npx tsc --noEmit`, `npx eslint .` y `npm run test:lyrics`.
 5. Reglas de trabajo: se hace commit local y **solo se sube (push) cuando la persona lo pide**; los APK se agrupan por versión; todo lo que no se probó en el teléfono se anota como no probado.
 
@@ -22,6 +23,51 @@ Reproductor de música para Android hecho con Expo (React Native). Toca la músi
 - **Las compilaciones de EAS están agotadas hasta el 1 de diciembre de 2026** (plan gratuito). Hasta entonces los cambios se prueban solo en Expo Go.
 - El flujo de GitHub Actions (`.github/workflows/apk.yml`) está en pausa: el secreto `EXPO_TOKEN` llega vacío.
 - Todo lo hecho desde el 22 de noviembre (lista de abajo) **no está en ningún APK todavía**.
+
+## Tanda del 27 de noviembre de 2026
+
+Sin compilar y sin probar en el teléfono, porque no estaba conectado. Se comprobó con TypeScript, eslint y 27 pruebas automáticas, y se revisó la versión web en un navegador con tamaño de teléfono.
+
+### Velocidad
+- **Búsqueda:** cada lista calcula su índice una sola vez y filtra cuando dejas de escribir (debounce de 180 ms). Además encuentra títulos en japonés, que antes no aparecían nunca.
+- **Internet:**
+  - Si la misma consulta sale dos veces a la vez, solo se hace una.
+  - Las respuestas se guardan 10 minutos en memoria.
+  - Las consultas que tardan más de 2,5 s se anotan en «Servicios lentos», dentro de Música del teléfono.
+  - Todas tenían ya un límite de 12 s.
+- **Carátulas:** se guardan como WebP de 900 px como máximo, también las que ya tenías. Aparecen con un fundido y solo se cargan las que están en pantalla.
+- **Skeletons:** filas de relleno mientras carga la biblioteca, en lugar de «Sin canciones».
+- **Fuentes:**
+  - Están dentro de la app y solo en los grosores que se usan: 1,8 MB en lugar de unos 9,7 MB. Se quitaron 16 dependencias.
+  - Las del tema elegido cargan primero.
+- **Carga por partes:** Resumen, Rewind, Música del teléfono, el buscador de letras y la sincronización a mano se cargan al abrirlos.
+- **Menos redibujos:** la barra inferior ya no se redibuja con cada cambio del reproductor.
+
+### Pendientes resueltos
+- **«Canciones quitadas»** en Música del teléfono, para restaurar lo quitado con «Quitar de la app».
+- **Etiquetas** de archivos `.m4a`, `.opus`, `.ogg` y `.flac`: título, artista, carátula y letra.
+- **Artistas basura** de las etiquetas («… Lyrics», «… TV», descripciones de versión, enlaces) descartados.
+- **Pantalla Temas:** tarjetas sin contorno.
+- **Barra inferior:**
+  - La muesca está dibujada en una sola pieza, así que ya no deja la rayita al deslizarse.
+  - En Arcade, el nombre de la pestaña abierta sale en durazno para que se lea.
+- **Iconos nuevos** de Arcade y Bolsillo.
+- **APK:**
+  - Sin las librerías x86 de emulador, unos 20 MB menos.
+  - Sin los permisos de fotos y videos.
+- **Corregido** un fallo viejo: el filtro de recopilatorios de Apple Music nunca reconocía la palabra «cover».
+
+### Versión web
+- Revisadas en el navegador:
+  - Inicio con canciones de ejemplo, que suenan;
+  - la búsqueda;
+  - Temas;
+  - la apertura y el reproductor de Bolsillo y de Arcade;
+  - el menú, Música del teléfono y Listas.
+- Deezer y NetEase no aceptan consultas desde un navegador, así que en la versión web no se usan.
+
+### Decisión
+- Whisper queda fuera de la app. Un `.lrc` hecho en el PC sigue funcionando si se pone junto a la canción.
 
 ## Últimas actualizaciones (21 y 22 de noviembre de 2026)
 
@@ -95,18 +141,17 @@ Vistas en Expo Go en el teléfono, salvo donde se indica.
 
 ### Mejoras pendientes
 
-- Una lista para recuperar las canciones quitadas con «Quitar de la app»; hoy no se pueden traer de vuelta.
-- Revisar artistas y carátulas de las listas. Hay artistas basura que vienen de las etiquetas ID3.
-- Leer etiquetas de archivos `.m4a` y `.opus`; hoy solo se leen las de MP3.
-- Que la búsqueda de Inicio ignore los acentos («Ultima» no encuentra «Última»).
+- Probar en el teléfono todo lo de la tanda del 27 de noviembre:
+  - la conversión de tus carátulas a WebP;
+  - las etiquetas de `.m4a` y `.opus` reales;
+  - la lista de canciones quitadas;
+  - el tamaño del APK;
+  - que no falte ningún permiso necesario.
 - Probar:
   - el corazón de la notificación;
   - «Pegar del portapapeles»;
   - los tiempos aproximados de letra;
   - la búsqueda de letras en las páginas de Letras.com y Musixmatch.
-- Decidir si Whisper (letras reconocidas del audio) entra en la app o se queda como herramienta de PC.
+- Revisar a mano artistas y carátulas de las listas; los artistas basura que vienen de las etiquetas ahora se descartan solos.
 - Elegir los próximos diseños de Claude Design (Horizonte 84, Radio Válvula, Polaroid, Memphis Pop y el laberinto) y qué entra en la 0.3.0.
-- Antes de Google Play:
-  - declarar el permiso de acceso a todos los archivos;
-  - quitar permisos que no hacen falta;
-  - quitar las librerías x86 del APK.
+- Antes de Google Play, declarar el permiso de acceso a todos los archivos en la consola de Google Play. Es un formulario, no código.
