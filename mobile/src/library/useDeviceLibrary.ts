@@ -179,6 +179,8 @@ export function useDeviceLibrary() {
   }
 
   const cacheReady = useRef(false)
+  // Whether the list saved last time has been read; until then the screens show placeholders, not "no songs"
+  const [restored, setRestored] = useState(false)
   useEffect(() => {
     if (!cacheReady.current || !files.length) return
     const timer = setTimeout(() => AsyncStorage.setItem(FILES_KEY, JSON.stringify(files)).catch(() => {}), 1000)
@@ -193,9 +195,10 @@ export function useDeviceLibrary() {
         setFolders(list)
         if (cached) setFiles((prev) => (prev.length ? prev : (JSON.parse(cached) as RawFile[])))
         cacheReady.current = true
+        setRestored(true)
         return run(false, list)
       })
-      .catch(() => {})
+      .catch(() => setRestored(true))
   })
   useEffect(() => startup(), [])
 
@@ -227,6 +230,8 @@ export function useDeviceLibrary() {
     mode,
     access,
     phase,
+    /** Nothing to show yet, but songs are on their way: the saved list is being read or the first scan is running */
+    loading: !restored || (phase === "scanning" && files.length === 0),
     progress,
     error,
     scannedAt,

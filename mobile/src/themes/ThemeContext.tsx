@@ -2,7 +2,7 @@ import { createContext, ReactNode, useContext, useEffect, useState } from "react
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { DEFAULT_THEME, getTheme, resolveTheme, Theme } from "./themes"
 
-const THEME_KEY = "retro-beats:theme"
+export const THEME_KEY = "retro-beats:theme"
 // The prototype stored a player design; map it to the closest theme once
 const LEGACY_KEY = "retro-beats:design"
 const LEGACY: Record<string, string> = { retro: "arcade", flat: "cinta", material: "pixel" }

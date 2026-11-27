@@ -8,6 +8,7 @@ import { findStoreCover } from "./itunes"
 import { findNeteaseLyrics } from "./netease"
 import { findPlainLyrics } from "./lyricsovh"
 import { findRelease, Release } from "./musicbrainz"
+import { compactPicture } from "./compact"
 
 export type Want = { lyrics: boolean; cover: boolean }
 
@@ -114,7 +115,8 @@ export async function saveCover(id: number, url: string): Promise<string> {
   const file = new File(dir, `${id}.jpg`)
   try {
     await File.downloadFileAsync(url, file, { idempotent: true })
-    return file.uri
+    // Kept as a smaller WebP (compact.ts)
+    return await compactPicture(file.uri)
   } catch {
     // A failed download can leave half a file behind
     try {

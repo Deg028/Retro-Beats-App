@@ -2,6 +2,7 @@ import { ReactNode, useEffect, useState } from "react"
 import {
   ActivityIndicator,
   Animated,
+  DimensionValue,
   Easing,
   Pressable,
   PressableProps,
@@ -268,6 +269,47 @@ export function Cover({ seed, size, behind, style }: { seed: number; size: numbe
     <SolidShadow offset={Math.max(3, Math.round(size / 36))} color={theme.shadowColor} radius={radius}>
       {inner}
     </SolidShadow>
+  )
+}
+
+/**
+ * A grey stand-in of the size of what is loading, softly pulsing, so the screen keeps its shape instead of
+ * flashing "empty" and then filling in. One shared pulse drives every placeholder on screen.
+ */
+export function Skeleton({ width, height, radius, style }: { width?: DimensionValue; height: number; radius?: number; style?: StyleProp<ViewStyle> }) {
+  const theme = useTheme()
+  return <Animated.View style={[{ width, height, borderRadius: radius ?? theme.radius.sm, backgroundColor: theme.c.surface2, opacity: pulse() }, style]} />
+}
+
+let pulseValue: Animated.Value | null = null
+function pulse() {
+  if (!pulseValue) {
+    pulseValue = new Animated.Value(0.45)
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulseValue, { toValue: 0.9, duration: 650, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+        Animated.timing(pulseValue, { toValue: 0.45, duration: 650, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+      ]),
+    ).start()
+  }
+  return pulseValue
+}
+
+/** Rows of placeholders shaped like song rows (cover, title, artist) */
+export function SkeletonRows({ count = 7 }: { count?: number }) {
+  const theme = useTheme()
+  return (
+    <View style={{ gap: 8 }} accessibilityLabel="Cargando canciones">
+      {Array.from({ length: count }, (_, i) => (
+        <Surface key={i} style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 10 }}>
+          <Skeleton width={44} height={44} radius={theme.pixelCorners ? 0 : 8} />
+          <View style={{ flex: 1, gap: 8 }}>
+            <Skeleton width={`${70 - (i % 3) * 12}%`} height={12} />
+            <Skeleton width={`${40 - (i % 2) * 10}%`} height={10} />
+          </View>
+        </Surface>
+      ))}
+    </View>
   )
 }
 

@@ -7,6 +7,7 @@ import { readEmbeddedLyrics, readPicture } from "../library/tags"
 import { readLyricsFile } from "./local"
 import { lyricsHaveJapanese, romanise, translateTitle } from "./romaji"
 import { sleep } from "./http"
+import { compactPicture, isCompact } from "./compact"
 import { lookup, saveCover } from "./lookup"
 import { alignJapanese, japaneseSegments, looksLikeRomaji, mergeJapanese } from "./japanese"
 import { estimateTimes, findJapanesePlain, splitLyrics, tidyLyrics } from "./lrclib"
@@ -381,6 +382,25 @@ export function useSongInfo(store: InfoStore, current: Song | null) {
     if (Object.keys(fix).length) store.patchMany(fix)
   }
 
+  /**
+   * Covers saved by earlier versions as full-size JPEG or PNG are turned into smaller WebP files, a few at a time
+   * so the phone stays quick. The saved addresses follow.
+   */
+  const compactSaved = async () => {
+    const fields = ["cover", "thumb", "embedded"] as const
+    for (const [key, e] of Object.entries(entriesRef.current)) {
+      const f: Partial<Entry> = {}
+      for (const field of fields) {
+        const uri = e[field]
+        if (typeof uri === "string" && uri.startsWith("file:") && !isCompact(uri)) {
+          const next = await compactPicture(uri)
+          if (next !== uri) f[field] = next
+        }
+      }
+      if (Object.keys(f).length) store.patch(Number(key), f)
+    }
+  }
+
   /** Copies the picture saved inside each MP3 that has no cover yet, so it shows without asking the internet. */
   const importEmbedded = async (songs: Song[]) => {
     const dir = new Directory(Paths.document, "covers")
@@ -396,7 +416,7 @@ export function useSongInfo(store: InfoStore, current: Song | null) {
           // "-video" marks a wide picture, which is shown whole over a blurred copy (see Art)
           const file = new File(dir, `${song.id}-tag${picture.wide ? "-video" : ""}.${picture.ext}`)
           await file.write(picture.data)
-          embedded = file.uri
+          embedded = await compactPicture(file.uri)
         } catch {
           // Could not be saved: the song keeps its pixel art and the internet search goes on
         }
@@ -533,6 +553,7 @@ export function useSongInfo(store: InfoStore, current: Song | null) {
     recheckLyrics,
     importEmbedded,
     forgetMissingFiles,
+    compactSaved,
     importThumbnails,
     thumbs,
     thumbsMessage,

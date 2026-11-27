@@ -4,7 +4,7 @@ import { lengthSuffix, Song } from "../data"
 import { isJapanese, JAPANESE } from "../alphabet"
 import AlphabetList from "../components/AlphabetList"
 import { Equalizer } from "../components/Pixel"
-import { Button, Cover, Icon, IconButton, IconName, Press, Surface, T, textStyle } from "../components/ui"
+import { Button, Cover, Icon, IconButton, IconName, Press, SkeletonRows, Surface, T, textStyle } from "../components/ui"
 import { findIn, useDebounced, useSearchIndex } from "../search"
 import { useTheme } from "../themes/ThemeContext"
 import { DeviceLibrary } from "../library/useDeviceLibrary"
@@ -199,7 +199,7 @@ export default function Home({
                 {found.length === 1 ? "1 resultado" : `${found.length} resultados`}
               </T>
             )}
-            {lib.tracks.length === 0 && (
+            {lib.tracks.length === 0 && !lib.loading && (
               <Surface tone="surface2" style={styles.banner}>
                 <View style={{ flex: 1, gap: 2 }}>
                   <T variant="title">Tu música del teléfono</T>
@@ -243,9 +243,14 @@ export default function Home({
           </View>
         }
         ListEmptyComponent={
-          <T variant="caption" color={theme.c.textMuted} style={{ textAlign: "center", marginTop: 24 }}>
-            {found ? `Nada coincide con «${asked.trim()}»` : EMPTY[section]}
-          </T>
+          // While the saved list is read or the first scan runs, placeholder rows keep the screen's shape
+          !found && lib.loading ? (
+            <SkeletonRows />
+          ) : (
+            <T variant="caption" color={theme.c.textMuted} style={{ textAlign: "center", marginTop: 24 }}>
+              {found ? `Nada coincide con «${asked.trim()}»` : EMPTY[section]}
+            </T>
+          )
         }
         ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
         renderItem={({ item, index }) => (

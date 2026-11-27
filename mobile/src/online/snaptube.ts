@@ -2,6 +2,7 @@ import { Platform } from "react-native"
 import { Directory, File, Paths } from "expo-file-system"
 import { openDatabaseAsync } from "expo-sqlite"
 import { NetworkError } from "./http"
+import { compactPicture } from "./compact"
 
 /** Where the system file picker opens: SnapTube's database folder on the main storage. */
 export const SNAPTUBE_HINT = "content://com.android.externalstorage.documents/document/primary%3Asnaptube%2Fdb"
@@ -59,7 +60,7 @@ export async function saveThumbnail(id: number, url: string): Promise<string> {
   for (const candidate of sizes(url)) {
     try {
       await File.downloadFileAsync(candidate, file, { idempotent: true })
-      return file.uri
+      return await compactPicture(file.uri)
     } catch {
       try {
         file.delete()
