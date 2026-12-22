@@ -23,13 +23,14 @@ const NOTCH = 62
 const FILLET = 10
 const LIFT = 6
 // The shape cut into the dock, in the notch layer's own space (the dock's top edge is at half its height): the circle,
-// and on each side a shoulder, a square without the quarter circle that rounds it into the edge. Each shoulder
-// reaches one point into the circle so the two never leave a gap
+// and under the dock's edge one band across the whole dip whose two ends are rounded into the edge (the shoulders).
+// Shoulders that stopped at the circle's side left a hair of the dock between them and the circle, just under the
+// edge, where the circle curves inwards. Both are drawn clockwise, so where they overlap the shape stays filled
 const R = NOTCH / 2
+const SPAN = NOTCH + FILLET * 2
 const NOTCH_PATH = [
-  `M ${FILLET} ${R} a ${R} ${R} 0 1 0 ${R * 2} 0 a ${R} ${R} 0 1 0 ${-R * 2} 0 Z`,
-  `M 0 ${R} H ${FILLET + 1} V ${R + FILLET} H ${FILLET} A ${FILLET} ${FILLET} 0 0 0 0 ${R} Z`,
-  `M ${FILLET + R * 2 - 1} ${R} H ${FILLET * 2 + R * 2} A ${FILLET} ${FILLET} 0 0 0 ${FILLET + R * 2} ${R + FILLET} H ${FILLET + R * 2 - 1} Z`,
+  `M ${FILLET} ${R} a ${R} ${R} 0 1 1 ${R * 2} 0 a ${R} ${R} 0 1 1 ${-R * 2} 0 Z`,
+  `M 0 ${R} H ${SPAN} A ${FILLET} ${FILLET} 0 0 0 ${SPAN - FILLET} ${R + FILLET} H ${FILLET} A ${FILLET} ${FILLET} 0 0 0 0 ${R} Z`,
 ].join(" ")
 // Room above the dock for the half of the marker that sticks out
 const TOP = 32

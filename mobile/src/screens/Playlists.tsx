@@ -3,9 +3,11 @@ import { Alert, BackHandler, FlatList, Keyboard, StyleSheet, TextInput, View } f
 import { fmt, lengthSuffix, Song } from "../data"
 import { isJapanese, JAPANESE } from "../alphabet"
 import AlphabetList from "../components/AlphabetList"
+import ReorderList, { justReordered } from "../components/ReorderList"
 import { Button, Cover, Icon, IconButton, Press, Surface, T, textStyle } from "../components/ui"
 import { findIn, searchKey, searchWords, useDebounced, useSearchIndex } from "../search"
 import { MAX_NAME, Playlist, PlaylistsApi } from "../playlists"
+import { moved } from "../songOrder"
 import { useTheme } from "../themes/ThemeContext"
 import { PlayerApi } from "../usePlayer"
 import { Sheet } from "./player/shared"
@@ -103,16 +105,19 @@ export default function Playlists({ playlists, player, onOpenPlayer }: { playlis
             }
           />
         </View>
-        <FlatList
+        <ReorderList
           data={songs}
           keyExtractor={(s) => String(s.id)}
-          contentContainerStyle={styles.content}
-          ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
-          ListHeaderComponent={
+          contentContainerStyle={{ paddingBottom: 24 }}
+          // Hold a song and drag it to change its place; the first song's cover is the list's picture
+          reorderable={!words.length && !renaming}
+          onMove={(from, to) => playlists.reorder(open.id, moved(songs, from, to).map((s) => s.id))}
+          header={
             <View style={{ gap: 12, marginBottom: 14 }}>
               <T variant="caption" color={theme.c.textMuted}>
                 {words.length ? `${songs.length} de ${songCount(all.length)}` : songCount(songs.length)}
                 {total > 0 ? ` · ${fmt(total)}` : ""}
+                {!words.length && songs.length > 1 ? " · Mantén una canción para moverla" : ""}
               </T>
               {renaming ? (
                 <NameForm
@@ -177,14 +182,15 @@ export default function Playlists({ playlists, player, onOpenPlayer }: { playlis
               La lista está vacía. Usa «Agregar canciones» para elegir las que quieras.
             </T>
           }
-          renderItem={({ item }) => (
-            <Surface style={styles.item}>
+          renderRow={(item, _index, lifted) => (
+            <Surface tone={lifted ? "surface2" : "surface"} style={styles.item}>
               <Press
                 style={styles.itemMain}
                 radius={theme.radius.sm}
                 scaleTo={0.97}
                 accessibilityLabel={`Reproducir ${item.title}`}
                 onPress={() => {
+                  if (justReordered()) return
                   player.playList(open.songIds, open.name, { startId: item.id })
                   onOpenPlayer()
                 }}

@@ -57,6 +57,8 @@ export function usePlaylists() {
       setLists((all) => (all.some((l) => l.songIds.some((s) => !present.has(s))) ? all.map((l) => (l.songIds.every((s) => present.has(s)) ? l : { ...l, songIds: l.songIds.filter((s) => present.has(s)) })) : all)),
     /** Adds songs at the end; the ones already in the list are skipped. */
     addSongs: (id: string, songIds: number[]) => update(id, (l) => ({ ...l, songIds: [...l.songIds, ...songIds.filter((s, i) => !l.songIds.includes(s) && songIds.indexOf(s) === i)] })),
+    /** Puts the list in the order the person dragged it into; `ids` is the list as shown, songs not shown stay at the end */
+    reorder: (id: string, ids: number[]) => update(id, (l) => ({ ...l, songIds: [...ids, ...l.songIds.filter((s) => !ids.includes(s))] })),
     removeSong: (id: string, songId: number) => update(id, (l) => ({ ...l, songIds: l.songIds.filter((s) => s !== songId) })),
     toggleSong: (id: string, songId: number) =>
       update(id, (l) => ({ ...l, songIds: l.songIds.includes(songId) ? l.songIds.filter((s) => s !== songId) : [...l.songIds, songId] })),

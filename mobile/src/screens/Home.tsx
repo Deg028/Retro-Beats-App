@@ -1,11 +1,13 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { FlatList, Keyboard, StyleSheet, TextInput, View } from "react-native"
+import { Keyboard, StyleSheet, TextInput, View } from "react-native"
 import { lengthSuffix, Song } from "../data"
 import { isJapanese, JAPANESE } from "../alphabet"
 import AlphabetList from "../components/AlphabetList"
 import { Equalizer } from "../components/Pixel"
+import ReorderList, { justReordered } from "../components/ReorderList"
 import { Button, Cover, Icon, IconButton, IconName, Press, SkeletonRows, Surface, T, textStyle } from "../components/ui"
 import { findIn, useDebounced, useSearchIndex } from "../search"
+import { useSongOrder } from "../songOrder"
 import { useTheme } from "../themes/ThemeContext"
 import { DeviceLibrary } from "../library/useDeviceLibrary"
 import { PlayerApi } from "../usePlayer"
@@ -40,21 +42,21 @@ export function sectionLists(library: Song[]): Record<Section, Song[]> {
   }
 }
 
-type RowProps = { item: Song; index: number; ranked: boolean; active: boolean; playing: boolean; onPlay: (id: number) => void; onFav: (id: number) => void }
+type RowProps = { item: Song; index: number; ranked: boolean; active: boolean; playing: boolean; lifted?: boolean; onPlay: (id: number) => void; onFav: (id: number) => void }
 
 /** One song of the list. Only the rows whose song or state changed are drawn again, so a long library stays smooth. */
-const SongRow = memo(function SongRow({ item, index, ranked, active, playing, onPlay, onFav }: RowProps) {
+const SongRow = memo(function SongRow({ item, index, ranked, active, playing, lifted, onPlay, onFav }: RowProps) {
   const theme = useTheme()
   const japanese = isJapanese(item)
   return (
-    <Surface tone={active ? "surface2" : "surface"} style={styles.item}>
+    <Surface tone={active || lifted ? "surface2" : "surface"} style={styles.item}>
       <Press style={styles.itemMain} radius={theme.radius.sm} scaleTo={0.97} accessibilityLabel={`Reproducir ${item.title}`} onPress={() => onPlay(item.id)}>
         {ranked && (
           <T variant="number" color={theme.c.highlight} style={{ width: 18 }}>
             {index + 1}
           </T>
         )}
-        <Cover seed={item.id} size={44} behind={active ? theme.c.surface2 : theme.c.surface} />
+        <Cover seed={item.id} size={44} behind={active || lifted ? theme.c.surface2 : theme.c.surface} />
         <View style={{ flex: 1 }}>
           <T variant="title" numberOfLines={1} style={{ fontSize: Math.min(theme.type.title.size, 16) }}>
             {japanese ? <T variant="label" color={theme.c.accent} accessibilityLabel="Canción en japonés">{JAPANESE} </T> : null}
@@ -104,7 +106,11 @@ export default function Home({
   // A search looks through the whole library, whichever section is open, in an index made once per library
   const index = useSearchIndex(lists.added)
   const found = useMemo(() => findIn(index, asked), [index, asked])
-  const list = found ?? lists[section]
+  // «Agregadas» keeps the order the person dragged the songs into
+  const songOrder = useSongOrder()
+  const added = useMemo(() => songOrder.arrange(lists.added), [songOrder, lists.added])
+  const list = found ?? (section === "added" ? added : lists[section])
+  const reorderable = section === "added" && !found
   const alpha = section === "abc"
   const closeSearch = () => {
     setSearching(false)
@@ -114,13 +120,19 @@ export default function Home({
   const current = SECTIONS.find((s) => s.key === section)!
 
   // The rows get the same two functions every time, so changing the song only redraws the rows that changed
-  const latest = useRef({ player, onOpenPlayer })
+  // In an order of the person's own, «Agregadas» plays in that order
+  const queue = section === "added" && !found && songOrder.custom ? added : null
+  const latest = useRef({ player, onOpenPlayer, queue })
   useEffect(() => {
-    latest.current = { player, onOpenPlayer }
+    latest.current = { player, onOpenPlayer, queue }
   })
   const onPlay = useCallback((id: number) => {
+    // The end of a hold-and-drag is not a tap
+    if (justReordered()) return
     Keyboard.dismiss()
-    latest.current.player.playLibrary(id)
+    const { player, queue } = latest.current
+    if (queue) player.playList(queue.map((s) => s.id), "Agregadas", { startId: id })
+    else player.playLibrary(id)
     latest.current.onOpenPlayer()
   }, [])
   const onFav = useCallback((id: number) => latest.current.player.toggleFav(id), [])
@@ -188,11 +200,13 @@ export default function Home({
           }
         />
       ) : (
-      <FlatList
+      <ReorderList
         data={list}
         keyExtractor={(s) => String(s.id)}
+        reorderable={reorderable}
+        onMove={(from, to) => songOrder.move(list, from, to)}
         contentContainerStyle={styles.content}
-        ListHeaderComponent={
+        header={
           <View style={{ gap: 12, marginBottom: 16 }}>
             {found && (
               <T variant="caption" color={theme.c.textMuted}>
@@ -252,9 +266,8 @@ export default function Home({
             </T>
           )
         }
-        ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
-        renderItem={({ item, index }) => (
-          <SongRow item={item} index={index} ranked={section === "top"} active={item.id === currentId} playing={item.id === currentId && playing} onPlay={onPlay} onFav={onFav} />
+        renderRow={(item, index, lifted) => (
+          <SongRow item={item} index={index} ranked={section === "top"} active={item.id === currentId} playing={item.id === currentId && playing} lifted={lifted} onPlay={onPlay} onFav={onFav} />
         )}
         initialNumToRender={12}
         windowSize={9}
@@ -272,7 +285,7 @@ const styles = StyleSheet.create({
   search: { flexDirection: "row", alignItems: "center", gap: 8, marginHorizontal: 16, marginBottom: 8, paddingLeft: 12, paddingRight: 4, minHeight: 46 },
   input: { flex: 1, paddingVertical: 8 },
   trigger: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8, paddingLeft: 12, paddingRight: 10 },
-  content: { padding: 16, paddingBottom: 24, gap: 0 },
+  content: { paddingBottom: 24 },
   stats: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14 },
   banner: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12 },
   item: { flexDirection: "row", alignItems: "center", paddingLeft: 10, paddingRight: 4, paddingVertical: 8 },

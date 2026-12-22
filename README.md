@@ -6,7 +6,7 @@ Reproductor de música para Android hecho con Expo (React Native). Toca la músi
 - Los APK están en [`apk/`](apk/); el último es `RetroBeats-0.2.8-alpha.apk`.
 - El detalle completo de cada cambio y de cada prueba está en [AGENTS.md](AGENTS.md). Este archivo es el resumen para retomar el trabajo en otra sesión.
 
-**Última actualización de este resumen: 20 de diciembre de 2026.**
+**Última actualización de este resumen: 22 de diciembre de 2026.**
 
 ## Cómo retomar
 
@@ -23,6 +23,11 @@ Reproductor de música para Android hecho con Expo (React Native). Toca la músi
 - EAS volvió el 1 de diciembre: el plan gratuito da 30 compilaciones de Android al mes y en diciembre se usó 1.
 - El flujo de GitHub Actions (`.github/workflows/apk.yml`) está en pausa: el secreto `EXPO_TOKEN` llega vacío.
 - **APK del 20 de diciembre (EAS 5f29cd4c)** con todo lo de abajo, instalado y probado en el teléfono: pesa 49 MB (antes 102), abre sin errores, se vieron la barra, Temas, «Canciones quitadas», «Servicios lentos», la búsqueda, y las aperturas y reproductores de Bolsillo y Arcade. Falla menor vista: unas rayitas finas a los lados de la muesca.
+
+## Después del APK del 20 de diciembre (sin compilar)
+
+- **Ordenar canciones arrastrando:** mantén una canción y muévela arriba o abajo, en Inicio › Agregadas y dentro de una lista. La lista se desplaza sola en los bordes. La imagen de una lista es la carátula de su primera canción. Probado en la versión web, no en el teléfono.
+- **Muesca de la barra** sin las rayitas a los lados. Visto en la versión web.
 
 ## Tanda del 27 de noviembre de 2026
 
