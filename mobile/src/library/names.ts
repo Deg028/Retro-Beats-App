@@ -148,3 +148,24 @@ export const normalize = (s: string) =>
     .replace(/&/g, " and ")
     .replace(/[^a-z0-9ñ]+/g, " ")
     .trim()
+
+/** A text read from a tag, with its spaces tidied, or "" when it holds no letter at all */
+export const tagText = (s?: string) => (s && /\p{L}/u.test(s) ? s.replace(/\s+/g, " ").trim() : "")
+
+/**
+ * An artist as tagged by video sites: "Name - Topic" and "NameVEVO" are channels named after the artist, and
+ * "Name Official" or "Name Music" the same. A tag that is not a name at all (a version description such as "Metal
+ * Cover", an emoji line, a channel called "… Lyrics" or "… TV", something too long) gives no artist, so the
+ * databases or the file name can find the real one.
+ */
+export function cleanArtist(s?: string) {
+  const name = tagText(s)
+    .replace(/\s*-\s*Topic$/i, "")
+    .replace(/(?<=\p{L})VEVO$/u, "")
+    .replace(/\s+(?:official|oficial|officiel|music|musica|música)$/i, "")
+    .trim()
+  if (/^<?unknown>?$|^(?:various artists?|varios artistas|artista desconocido|desconocido|none|null)$/i.test(name)) return ""
+  if (/\b(?:lyrics?|letra|tv|channel|canal|records?\s+channel|nightcore|karaoke|uploader)$/i.test(name)) return ""
+  if (/https?:|www\.|\.com\b/i.test(name) || describes(name, true)) return ""
+  return name
+}

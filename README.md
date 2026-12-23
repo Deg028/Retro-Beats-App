@@ -14,12 +14,12 @@ Reproductor de música para Android hecho con Expo (React Native). Toca la músi
 2. `cd mobile && npm install`.
 3. Para probar cambios de código: `npx expo start` y abrir con Expo Go en el teléfono (ADB inalámbrico, ver «New machine setup» en AGENTS.md).
    - **Sin teléfono:** `npm run web:preview` y abrir http://localhost:8090 en el navegador, mejor con la vista de móvil de las herramientas de desarrollo. Funciona con canciones de ejemplo que suenan, no con tu música ni tus archivos. También sirve `npx expo start --web`, que se recarga al guardar.
-4. Antes de cada commit: `npx tsc --noEmit`, `npx eslint .` y `npm run test:lyrics`.
+4. Antes de cada commit: `npx tsc --noEmit`, `npx eslint .` y `npm test` (pruebas de letras y de la app).
 5. Reglas de trabajo: se hace commit local y **solo se sube (push) cuando la persona lo pide**; los APK se agrupan por versión; todo lo que no se probó en el teléfono se anota como no probado.
 
 ## Estado de la versión
 
-- Versión: **0.2.8-alpha** (`versionCode` 10).
+- Versión: **0.2.9-alpha** en el código (`versionCode` 11), todavía sin APK. El último APK es 0.2.8.
 - EAS volvió el 1 de diciembre: el plan gratuito da 30 compilaciones de Android al mes y en diciembre se usó 1.
 - El flujo de GitHub Actions (`.github/workflows/apk.yml`) está en pausa: el secreto `EXPO_TOKEN` llega vacío.
 - **APK del 20 de diciembre (EAS 5f29cd4c)** con todo lo de abajo, instalado y probado en el teléfono: pesa 49 MB (antes 102), abre sin errores, se vieron la barra, Temas, «Canciones quitadas», «Servicios lentos», la búsqueda, y las aperturas y reproductores de Bolsillo y Arcade. Falla menor vista: unas rayitas finas a los lados de la muesca.
@@ -28,6 +28,8 @@ Reproductor de música para Android hecho con Expo (React Native). Toca la músi
 
 - **Ordenar canciones arrastrando:** mantén una canción y muévela arriba o abajo, en Inicio › Agregadas y dentro de una lista. La lista se desplaza sola en los bordes. La imagen de una lista es la carátula de su primera canción. Probado en la versión web, no en el teléfono.
 - **Muesca de la barra** sin las rayitas a los lados. Visto en la versión web.
+- **Cola de reproducción:** también se ordena arrastrando. Probado en la versión web.
+- **Versión 0.2.9** y 9 pruebas automáticas nuevas (orden, cola, búsqueda, artistas de etiquetas); `npm test` corre las 36 y EAS las corre antes de compilar.
 
 ## Tanda del 27 de noviembre de 2026
 

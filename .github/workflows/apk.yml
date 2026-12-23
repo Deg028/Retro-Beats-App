@@ -45,7 +45,7 @@ jobs:
       - name: Revisión de tipos y pruebas de letras
         run: |
           npx tsc --noEmit
-          npm run test:lyrics
+          npm test
 
       # Says plainly, as an annotation of the run, whether the token is missing or Expo does not take it
       - name: Cuenta de Expo

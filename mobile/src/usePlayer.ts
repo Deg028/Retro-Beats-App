@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react"
+import { arrangeOrder, nextUp, orderAfterMove } from "./queue"
 import { AppState, BackHandler } from "react-native"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { isRunningInExpoGo } from "expo"
@@ -76,6 +77,8 @@ export function usePlayer(device: DeviceTrack[], meta: Record<number, SongMeta>)
   // Stable shuffled order (so "previous" works) and songs the user removed from the queue this session
   const [shuffleOrder, setShuffleOrder] = useState<number[]>([])
   const [removed, setRemoved] = useState<number[]>([])
+  // The order the person gave the queue by dragging its songs; dropped when the queue changes source or shuffle
+  const [arranged, setArranged] = useState<number[] | null>(null)
   const [hidden, setHidden] = useState<number[]>([])
   const [sleep, setSleep] = useState<Sleep>(null)
   // A playlist being played: its songs are the queue, and the name shows where the music comes from
@@ -138,11 +141,10 @@ export function usePlayer(device: DeviceTrack[], meta: Record<number, SongMeta>)
   }, [library, songs, broken, context, byId])
   const order = useMemo(() => {
     const gone = new Set(removed)
+    if (arranged) return arrangeOrder(base, arranged, gone)
     if (!shuffle) return base.filter((id) => !gone.has(id))
-    const inBase = new Set(base)
-    const inOrder = new Set(shuffleOrder)
-    return [...shuffleOrder.filter((id) => inBase.has(id)), ...base.filter((id) => !inOrder.has(id))].filter((id) => !gone.has(id))
-  }, [base, shuffle, shuffleOrder, removed])
+    return arrangeOrder(base, shuffleOrder, gone)
+  }, [base, shuffle, shuffleOrder, removed, arranged])
   const duration = loadedDuration > 0 ? loadedDuration : (current?.duration ?? 0)
 
   // A song whose length wasn't known (folder scan) learns it the first time it loads
@@ -390,6 +392,7 @@ export function usePlayer(device: DeviceTrack[], meta: Record<number, SongMeta>)
 
   const toggleShuffle = () => {
     setRemoved([])
+    setArranged(null)
     if (shuffle) return setShuffle(false)
     const rest = base.filter((id) => id !== currentId)
     setShuffleOrder(currentId !== null && base.includes(currentId) ? [currentId, ...shuffled(rest)] : shuffled(base))
@@ -401,6 +404,7 @@ export function usePlayer(device: DeviceTrack[], meta: Record<number, SongMeta>)
   /** Plays one of the library's songs with the whole library as the queue. */
   const playLibrary = (id: number) => {
     setContext(null)
+    setArranged(null)
     play(id)
   }
 
@@ -410,6 +414,7 @@ export function usePlayer(device: DeviceTrack[], meta: Record<number, SongMeta>)
     if (!playable.length) return showToast("Esta lista no tiene canciones para reproducir")
     setContext({ ids: playable, label })
     setRemoved([])
+    setArranged(null)
     let first = options.startId ?? playable[0]
     if (options.shuffle) {
       const order = shuffled(playable.filter((id) => id !== options.startId))
@@ -425,6 +430,7 @@ export function usePlayer(device: DeviceTrack[], meta: Record<number, SongMeta>)
     setContext(null)
     const mix = shuffled(base)
     setRemoved([])
+    setArranged(null)
     setShuffleOrder(mix)
     setShuffle(true)
     if (mix.length) play(mix[0])
@@ -444,6 +450,8 @@ export function usePlayer(device: DeviceTrack[], meta: Record<number, SongMeta>)
   }
 
   const removeFromQueue = (id: number) => setRemoved((r) => [...r, id])
+  /** A song of «A continuación» carried from one place to another (places in `upNext`) */
+  const moveInQueue = (from: number, to: number) => setArranged(orderAfterMove(order, currentId, repeat, from, to))
 
   useEffect(() => {
     AsyncStorage.getItem(HIDDEN_KEY)
@@ -557,11 +565,10 @@ export function usePlayer(device: DeviceTrack[], meta: Record<number, SongMeta>)
     showToast(`¡${song.title} se agregó a tu biblioteca!`)
   }
 
-  const upNext = useMemo(() => {
-    const idx = currentId === null ? -1 : order.indexOf(currentId)
-    const ids = idx === -1 ? order : [...order.slice(idx + 1), ...(repeat === "all" ? order.slice(0, idx) : [])]
-    return ids.map((id) => byId.get(id)).filter((s): s is Song => !!s)
-  }, [order, currentId, repeat, byId])
+  const upNext = useMemo(
+    () => nextUp(order, currentId, repeat).map((id) => byId.get(id)).filter((s): s is Song => !!s),
+    [order, currentId, repeat, byId],
+  )
 
   return {
     songs,
@@ -594,6 +601,7 @@ export function usePlayer(device: DeviceTrack[], meta: Record<number, SongMeta>)
     cycleRepeat,
     setSleepTimer,
     removeFromQueue,
+    moveInQueue,
     deleteSong,
     hiddenSongs,
     restoreSongs,

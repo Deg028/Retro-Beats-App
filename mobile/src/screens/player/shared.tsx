@@ -5,7 +5,6 @@ import { memo, ReactNode, useCallback, useEffect, useRef, useState } from "react
 import {
   Animated,
   Easing,
-  FlatList,
   GestureResponderEvent,
   Keyboard,
   LayoutChangeEvent,
@@ -22,7 +21,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { fmt, lengthSuffix, Song } from "../../data"
 import { InterludeLine } from "../../interludes"
 import { extensionOf } from "../../library/files"
+import { GestureHandlerRootView } from "react-native-gesture-handler"
 import { Equalizer } from "../../components/Pixel"
+import ReorderList, { justReordered } from "../../components/ReorderList"
 import { Cover, Icon, Press, T } from "../../components/ui"
 import { useTheme } from "../../themes/ThemeContext"
 import { PlayerApi } from "../../usePlayer"
@@ -415,14 +416,14 @@ export function QueueSheet({ player, visible, onClose }: { player: PlayerApi; vi
   const theme = useTheme()
   const { current, upNext, shuffle, repeat } = player
   const mode = [shuffle && "Aleatorio", repeat === "all" && "Repetir todo", repeat === "one" && "Repetir una"].filter(Boolean).join(" · ")
-  const row = (song: Song, now: boolean) => (
+  const row = (song: Song, now: boolean, lifted = false) => (
     <Press
       key={song.id}
       radius={theme.radius.sm}
       scaleTo={0.97}
-      onPress={() => !now && player.play(song.id)}
+      onPress={() => !now && !justReordered() && player.play(song.id)}
       accessibilityLabel={now ? `Sonando: ${song.title}` : `Reproducir ${song.title}`}
-      style={[sh.row, { borderRadius: theme.radius.sm }, now && { backgroundColor: theme.c.surface2 }]}
+      style={[sh.row, { borderRadius: theme.radius.sm }, (now || lifted) && { backgroundColor: theme.c.surface2 }]}
     >
       <Cover seed={song.id} size={40} behind={now ? theme.c.surface2 : theme.c.surface} />
       <View style={{ flex: 1 }}>
@@ -453,13 +454,27 @@ export function QueueSheet({ player, visible, onClose }: { player: PlayerApi; vi
       <T variant="label" color={theme.c.textMuted} style={{ marginTop: 16, marginBottom: 6 }}>
         A continuación ({upNext.length})
       </T>
-      <FlatList
+      {/* A sheet is a window of its own, so the drag needs its own gesture root */}
+      <GestureHandlerRootView style={{ flexGrow: 0 }}>
+      <ReorderList
         data={upNext}
         keyExtractor={(x) => String(x.id)}
-        style={{ maxHeight: 340 }}
-        renderItem={({ item }) => row(item, false)}
+        // Hold a coming song and drag it to play it sooner or later
+        reorderable
+        onMove={player.moveInQueue}
+        pad={0}
+        gap={2}
+        boxStyle={{ maxHeight: 340 }}
+        style={{ flexGrow: 0 }}
+        renderRow={(item, _index, lifted) => row(item, false, lifted)}
         ListEmptyComponent={<T variant="caption" color={theme.c.textMuted}>No hay más canciones en la cola</T>}
       />
+      </GestureHandlerRootView>
+      {upNext.length > 1 && (
+        <T variant="caption" color={theme.c.textMuted} style={{ marginTop: 8 }}>
+          Mantén una canción para cambiar su lugar en la cola
+        </T>
+      )}
     </Sheet>
   )
 }

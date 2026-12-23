@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import AsyncStorage from "@react-native-async-storage/async-storage"
+import { reorderedIds } from "./reorder"
 
 export type Playlist = { id: string; name: string; songIds: number[]; createdAt: number }
 
@@ -58,7 +59,7 @@ export function usePlaylists() {
     /** Adds songs at the end; the ones already in the list are skipped. */
     addSongs: (id: string, songIds: number[]) => update(id, (l) => ({ ...l, songIds: [...l.songIds, ...songIds.filter((s, i) => !l.songIds.includes(s) && songIds.indexOf(s) === i)] })),
     /** Puts the list in the order the person dragged it into; `ids` is the list as shown, songs not shown stay at the end */
-    reorder: (id: string, ids: number[]) => update(id, (l) => ({ ...l, songIds: [...ids, ...l.songIds.filter((s) => !ids.includes(s))] })),
+    reorder: (id: string, ids: number[]) => update(id, (l) => ({ ...l, songIds: reorderedIds(l.songIds, ids) })),
     removeSong: (id: string, songId: number) => update(id, (l) => ({ ...l, songIds: l.songIds.filter((s) => s !== songId) })),
     toggleSong: (id: string, songId: number) =>
       update(id, (l) => ({ ...l, songIds: l.songIds.includes(songId) ? l.songIds.filter((s) => s !== songId) : [...l.songIds, songId] })),

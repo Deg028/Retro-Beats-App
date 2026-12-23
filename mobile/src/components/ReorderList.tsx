@@ -1,7 +1,8 @@
 import { ReactElement, ReactNode, useEffect, useRef, useState } from "react"
-import { Animated, Easing, FlatList, FlatListProps, LayoutChangeEvent, StyleSheet, View } from "react-native"
+import { Animated, Easing, FlatList, FlatListProps, LayoutChangeEvent, StyleProp, StyleSheet, View, ViewStyle } from "react-native"
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler"
 import { tick } from "../haptics"
+import { rowAt, slotFor } from "../reorder"
 
 // How long a finger rests on a row before the row lifts and follows it
 const HOLD_MS = 320
@@ -31,6 +32,8 @@ type Props<T> = Omit<FlatListProps<T>, "data" | "renderItem" | "ListHeaderCompon
   gap?: number
   /** The list's padding, which the rows sit inside */
   pad?: number
+  /** The box around the list (it fills the room it is given unless told otherwise) */
+  boxStyle?: StyleProp<ViewStyle>
 }
 
 /**
@@ -38,7 +41,7 @@ type Props<T> = Omit<FlatListProps<T>, "data" | "renderItem" | "ListHeaderCompon
  * itself at the edges) and let go. A quick touch still plays and a swipe still scrolls; only a finger that rests
  * lifts a row. Rows must all be the same height: the place under the finger is worked out from it.
  */
-export default function ReorderList<T>({ data, renderRow, onMove, reorderable, header, gap = 8, pad = 16, ...list }: Props<T>) {
+export default function ReorderList<T>({ data, renderRow, onMove, reorderable, header, gap = 8, pad = 16, boxStyle, ...list }: Props<T>) {
   const ref = useRef<FlatList<T>>(null)
   const [drag, setDrag] = useState<Drag | null>(null)
   const [float] = useState(() => new Animated.Value(0))
@@ -56,8 +59,7 @@ export default function ReorderList<T>({ data, renderRow, onMove, reorderable, h
   const slotAt = (y: number) => {
     // Where the lifted row's top is in the content, as a slot number
     const top = finger.current.rowTop + (y - finger.current.startY) + sizes.current.scroll
-    const slot = Math.round((top - pad - sizes.current.header) / stride)
-    return Math.max(0, Math.min(latest.current.data.length - 1, slot))
+    return slotFor(top, pad, sizes.current.header, stride, latest.current.data.length)
   }
   const follow = () => {
     // The copy stays under the finger; when the list scrolls under it, the slot it is over changes instead
@@ -88,8 +90,8 @@ export default function ReorderList<T>({ data, renderRow, onMove, reorderable, h
     activateAfterLongPress: HOLD_MS,
     onActivate: (e) => {
       if (!stride) return
-      const index = Math.floor((e.y + sizes.current.scroll - pad - sizes.current.header) / stride)
-      if (index < 0 || index >= latest.current.data.length) return
+      const index = rowAt(e.y + sizes.current.scroll, pad, sizes.current.header, stride, latest.current.data.length)
+      if (index < 0) return
       finger.current.from = finger.current.to = index
       finger.current.rowTop = pad + sizes.current.header + index * stride - sizes.current.scroll
       finger.current.startY = finger.current.y = e.y
@@ -137,7 +139,7 @@ export default function ReorderList<T>({ data, renderRow, onMove, reorderable, h
 
   return (
     <GestureDetector gesture={gesture}>
-      <View style={{ flex: 1 }} onLayout={(e) => (sizes.current.height = e.nativeEvent.layout.height)}>
+      <View style={boxStyle ?? { flex: 1 }} onLayout={(e) => (sizes.current.height = e.nativeEvent.layout.height)}>
         <FlatList
           {...list}
           ref={ref}

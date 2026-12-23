@@ -1,6 +1,6 @@
 import { File, FileMode } from "expo-file-system"
 import { decode, FoundTag, findMoov, imageSize, isMp4, parseFlac, parseMp4Moov, parseOgg, Picture } from "./containers"
-import { describesVersion, UNKNOWN_ARTIST } from "./names"
+import { cleanArtist, tagText as clean, UNKNOWN_ARTIST } from "./names"
 export { imageSize, type Picture } from "./containers"
 
 export type Tags = { title: string; artist: string }
@@ -92,25 +92,7 @@ export function parseId3v1(b: Uint8Array): { title?: string; artist?: string } |
   return { title: decode(b.subarray(3, 33), 0), artist: decode(b.subarray(33, 63), 0) }
 }
 
-const clean = (s?: string) => (s && /\p{L}/u.test(s) ? s.replace(/\s+/g, " ").trim() : "")
-
-/**
- * An artist as tagged by video sites: "Name - Topic" and "NameVEVO" are channels named after the artist, and
- * "Name Official" or "Name Music" the same. A tag that is not a name at all (a version description such as "Metal
- * Cover", an emoji line, a channel called "… Lyrics" or "… TV", something too long) gives no artist, so the
- * databases or the file name can find the real one.
- */
-export function cleanArtist(s?: string) {
-  const name = clean(s)
-    .replace(/\s*-\s*Topic$/i, "")
-    .replace(/(?<=\p{L})VEVO$/u, "")
-    .replace(/\s+(?:official|oficial|officiel|music|musica|música)$/i, "")
-    .trim()
-  if (/^<?unknown>?$|^(?:various artists?|varios artistas|artista desconocido|desconocido|none|null)$/i.test(name)) return ""
-  if (/\b(?:lyrics?|letra|tv|channel|canal|records?\s+channel|nightcore|karaoke|uploader)$/i.test(name)) return ""
-  if (/https?:|www\.|\.com\b/i.test(name) || describesVersion(name, true)) return ""
-  return name
-}
+export { cleanArtist }
 
 // The whole tag is read: frames can come in any order, and the artist is sometimes saved after a large cover.
 // Tags larger than this are only read as far as HEAD
