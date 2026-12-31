@@ -193,7 +193,7 @@ export default function Player({
                 color={theme.c.accent}
                 accessible={false}
                 maxFontSizeMultiplier={1}
-                style={[styles.trackNo, { fontSize: fitDisplay(theme, String(player.trackNo).padStart(2, "0"), 92, 64), lineHeight: fitDisplay(theme, String(player.trackNo).padStart(2, "0"), 92, 64) }]}
+                style={[styles.trackNo, { fontSize: fitDisplay(theme, String(player.trackNo).padStart(2, "0"), 70, 56), lineHeight: fitDisplay(theme, String(player.trackNo).padStart(2, "0"), 70, 56) }]}
               >
                 {String(player.trackNo).padStart(2, "0")}
               </T>

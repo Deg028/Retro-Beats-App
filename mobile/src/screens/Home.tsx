@@ -145,18 +145,19 @@ export default function Home({
   const current = SECTIONS.find((s) => s.key === section)!
 
   // The rows get the same two functions every time, so changing the song only redraws the rows that changed
-  // In an order of the person's own, «Agregadas» plays in that order
-  const queue = section === "added" && !found && songOrder.custom ? added : null
-  const latest = useRef({ player, onOpenPlayer, queue })
+  // The queue is the list as it is shown, so the big track number in the player is the number of the row that was
+  // touched (A-Z sorts by itself and a search plays from the whole library)
+  const queue = !found && !alpha ? list : null
+  const latest = useRef({ player, onOpenPlayer, queue, label: current.label })
   useEffect(() => {
-    latest.current = { player, onOpenPlayer, queue }
+    latest.current = { player, onOpenPlayer, queue, label: current.label }
   })
   const onPlay = useCallback((id: number) => {
     // The end of a hold-and-drag is not a tap
     if (justReordered()) return
     Keyboard.dismiss()
     const { player, queue } = latest.current
-    if (queue) player.playList(queue.map((s) => s.id), "Agregadas", { startId: id })
+    if (queue) player.playList(queue.map((s) => s.id), latest.current.label, { startId: id })
     else player.playLibrary(id)
     latest.current.onOpenPlayer()
   }, [])
