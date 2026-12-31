@@ -1,0 +1,194 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-30T00:00:00Z",
+  "title": "Design System: Retro Beats",
+  "extensions": {
+    "colorMeta": {
+      "funda-red": {
+        "role": "primary",
+        "displayName": "Funda red",
+        "tonalRamp": [
+          "#2b0306",
+          "#55060c",
+          "#800913",
+          "#aa0d19",
+          "#d4101d",
+          "#e8545d",
+          "#f29a9f",
+          "#fbe0e2"
+        ]
+      },
+      "funda-black": {
+        "role": "neutral",
+        "displayName": "Sleeve black",
+        "tonalRamp": [
+          "#0e0909",
+          "#1a1112",
+          "#2a1a1b",
+          "#3b2426",
+          "#6b5354",
+          "#9b8586",
+          "#c9aeac",
+          "#fff3ee"
+        ]
+      },
+      "funda-surface": {
+        "role": "neutral",
+        "displayName": "Sleeve surface"
+      },
+      "funda-surface-raised": {
+        "role": "neutral",
+        "displayName": "Raised surface"
+      },
+      "funda-hairline": {
+        "role": "neutral",
+        "displayName": "Hairline"
+      },
+      "funda-ink": {
+        "role": "neutral",
+        "displayName": "Warm white"
+      },
+      "funda-ink-muted": {
+        "role": "neutral",
+        "displayName": "Ash rose"
+      },
+      "funda-accent": {
+        "role": "secondary",
+        "displayName": "Signal red"
+      },
+      "funda-on-accent": {
+        "role": "neutral",
+        "displayName": "Ink on signal red"
+      },
+      "funda-lyrics-card": {
+        "role": "tertiary",
+        "displayName": "Lyrics card red"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Section names and figures, fitted to their room."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Song titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons and tab names, capitals."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Artists, times and lines of figures."
+      },
+      "number": {
+        "displayName": "Number",
+        "purpose": "Track numbers in lists."
+      }
+    },
+    "motion": [
+      {
+        "name": "tab-marker",
+        "value": "340ms cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "The tab marker glides to the open tab."
+      },
+      {
+        "name": "press",
+        "value": "spring speed 40",
+        "purpose": "Press feedback on every control."
+      },
+      {
+        "name": "reduced",
+        "value": "0ms",
+        "purpose": "When the phone asks for less movement."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Sleeve",
+      "kind": "custom",
+      "refersTo": "sleeve",
+      "description": "The block of colour that opens Inicio.",
+      "html": "<div class=\"ds-sleeve\"><span class=\"ds-fig\">239</span><b class=\"ds-name\">AGREGADAS</b><small class=\"ds-line\">31 favoritas · 15 h 42 min</small><button class=\"ds-mix\">MIX</button></div>",
+      "css": ".ds-sleeve{position:relative;height:232px;background:linear-gradient(110deg,#d4101d 66%,#0e0909 66%);color:#fff3ee;font-family:monospace}.ds-fig{position:absolute;right:14px;top:46px;font-size:120px;line-height:1}.ds-name{position:absolute;left:16px;bottom:44px;font-size:40px}.ds-line{position:absolute;left:16px;bottom:18px;font-size:13px}.ds-mix{position:absolute;right:16px;bottom:16px;height:48px;padding:0 20px;background:#fff3ee;color:#d4101d;border:0}.ds-mix:active{opacity:.8}.ds-mix:focus-visible{outline:2px solid #ff3b30}"
+    },
+    {
+      "name": "Track row",
+      "kind": "custom",
+      "refersTo": "track-row",
+      "description": "One song on fixed columns with a hairline.",
+      "html": "<div class=\"ds-row\"><span class=\"ds-n\">01</span><i class=\"ds-cv\"></i><span class=\"ds-t\">Irregular Man<small>KASANE TETO</small></span><span class=\"ds-d\">3:00</span></div>",
+      "css": ".ds-row{display:grid;grid-template-columns:30px 44px 1fr 36px;gap:12px;align-items:center;height:64px;border-bottom:1px solid #3b2426;background:#0e0909;color:#fff3ee;font-family:monospace;padding:0 16px}.ds-n,.ds-d{color:#c9aeac}.ds-cv{width:44px;height:44px;background:#2a1a1b}.ds-t small{display:block;font-size:11px;letter-spacing:.8px;color:#c9aeac}.ds-row:hover{background:#1a1112}"
+    },
+    {
+      "name": "Mix button",
+      "kind": "button",
+      "refersTo": "mix-button",
+      "description": "Plays the whole list shuffled.",
+      "html": "<button class=\"ds-btn\">MIX</button>",
+      "css": ".ds-btn{height:48px;padding:0 20px;background:#fff3ee;color:#d4101d;border:0;font-family:monospace}.ds-btn:hover{background:#ffffff}.ds-btn:active{opacity:.8}.ds-btn:focus-visible{outline:2px solid #ff3b30}"
+    },
+    {
+      "name": "Play button",
+      "kind": "button",
+      "refersTo": "play-button",
+      "description": "Square play button of Funda.",
+      "html": "<button class=\"ds-play\">▶</button>",
+      "css": ".ds-play{width:56px;height:56px;background:#ff3b30;color:#140606;border:0}.ds-play:hover{filter:brightness(1.05)}.ds-play:active{transform:scale(.94)}.ds-play:focus-visible{outline:2px solid #fff3ee}"
+    },
+    {
+      "name": "Lyrics card",
+      "kind": "card",
+      "refersTo": "lyrics-card",
+      "description": "Timed lyrics on the red card.",
+      "html": "<div class=\"ds-lyr\"><p class=\"ds-on\">それならば</p><p class=\"ds-rm\">sorenaraba</p></div>",
+      "css": ".ds-lyr{background:#c8101b;color:#fff3ee;padding:16px;font-family:monospace}.ds-rm{color:rgba(255,243,238,.55);font-size:13px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "the compilation sleeve",
+    "overview": "Every theme is one volume of a compilation CD: a block of its colour opens the library with the number of songs printed huge, and the songs are a numbered tracklist.",
+    "keyCharacteristics": [
+      "Colour owns whole regions (the sleeve, the lyrics card), never only an accent dot.",
+      "Figures in the theme's display face: the song count on the sleeve, the track number in the player, the volume number on each theme card.",
+      "Lists are tracklists: fixed columns, hairlines, no cards."
+    ],
+    "rules": [
+      {
+        "name": "The Volume Rule",
+        "body": "Every theme defines field (the sleeve), optional field2 (a second colour cut diagonally into the sleeve's right side) and onField (ink printed on it). Text on the sleeve must reach 4.5:1 against field; the big figure, being large, 3:1 against both colours.",
+        "section": "colors"
+      },
+      {
+        "name": "The Contrast Rule",
+        "body": "Text 4.5:1 and controls 3:1 against the surface they sit on, in every theme (checked on 2026-12-30). Dinámico's tones come from the cover and are pushed until they reach 4.5:1 (accent) and 7:1 (lyrics).",
+        "section": "colors"
+      },
+      {
+        "name": "The Small Capitals Rule",
+        "body": "Artists under titles are set in capitals at 11 px with 0.8 letter spacing, like the credits of a tracklist.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do give every new theme a `field`, `onField` and, if it wants the diagonal, a `field2`.",
+      "Do keep tracklists on the fixed columns."
+    ],
+    "donts": [
+      "Don't put a small label above a heading (\"AHORA SUENA\", \"TEMA ACTUAL\"): the heading says it.",
+      "Don't draw cards around song rows.",
+      "Don't set labels under 11 px as they look."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "e65e3d70d83f7ca29d151e82aed730ba6aa9688e2b8ca5c8f2b7365dba0d7fab"
+  }
+}

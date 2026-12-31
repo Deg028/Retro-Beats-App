@@ -12,19 +12,19 @@
     "motion": 6,
     "density": 4
   },
-  "designScore": "B",
+  "designScore": "A",
   "slopScore": "A",
   "categories": {
     "navigation": "A",
-    "anatomy": "B",
-    "typography": "C+",
-    "color": "B",
-    "surfaces": "C",
+    "anatomy": "A-",
+    "typography": "A",
+    "color": "A-",
+    "surfaces": "A",
     "states": "A",
-    "motion": "C",
+    "motion": "A",
     "forms": "A",
     "performance": "A",
-    "copy": "A-"
+    "copy": "A"
   },
   "findings": [
     {
@@ -32,7 +32,7 @@
       "impact": "high",
       "category": "surfaces",
       "summary": "Los 9 temas son la misma maqueta repintada: Inicio, Canción, Listas y Temas tienen la misma composición en todos; solo cambian colores y letras. El tema no cambia cómo se lee la pantalla.",
-      "status": "open"
+      "status": "fixed"
     },
     {
       "id": "FINDING-002",
@@ -40,7 +40,7 @@
       "category": "surfaces",
       "summary": "Cada canción de Inicio es una tarjeta rellena con esquinas redondas (8 tarjetas por pantalla en todos los temas); también en la cola y en las listas.",
       "tell": 3,
-      "status": "open"
+      "status": "fixed"
     },
     {
       "id": "FINDING-003",
@@ -48,49 +48,51 @@
       "category": "anatomy",
       "summary": "La cabecera de Inicio es una cápsula «INICIO / Agregadas» y debajo una tarjeta de cifras «8 canciones · 0 favoritas» con MIX: dos cajas antes de la primera canción.",
       "tell": 8,
-      "status": "open"
+      "status": "fixed"
     },
     {
       "id": "FINDING-004",
       "impact": "high",
       "category": "typography",
       "summary": "Etiquetas y números de Arcade a 8 px (Press Start 2P); de 10 px en Bolsillo y Neón. Por debajo del mínimo legible en un teléfono.",
-      "status": "open"
+      "status": "fixed"
     },
     {
       "id": "FINDING-005",
       "impact": "medium",
       "category": "typography",
       "summary": "Sin maxFontSizeMultiplier en el texto de la barra de pestañas ni en las cápsulas: con la letra del sistema grande, la barra se rompe.",
-      "status": "open"
+      "status": "fixed"
     },
     {
       "id": "FINDING-006",
       "impact": "medium",
       "category": "color",
       "summary": "Arcade: el carmesí del acento tiene 2,5:1 sobre el fondo y 2:1 sobre las superficies (mínimo 3:1 para controles). Vinilo: naranja a 3:1 sobre el fondo, no sirve como color de texto.",
-      "status": "open"
+      "status": "fixed"
     },
     {
       "id": "FINDING-007",
       "impact": "medium",
       "category": "color",
       "summary": "Seis de los nueve temas son fondo gris oscuro con un solo acento (Dinámico, Neón, Cinta, Ocaso, Arcade y Terminal). El color no ocupa zonas propias, así que de lejos se parecen entre sí.",
-      "status": "open"
+      "status": "partial",
+      "note": "Inicio y Temas tienen ya un bloque de color por tema; el reproductor sigue siendo fondo con un acento en seis temas."
     },
     {
       "id": "FINDING-008",
       "impact": "medium",
       "category": "copy",
       "summary": "Dinámico dice que sus colores siguen a cada carátula, pero resolveTheme elige uno de 3 tonos fijos por el número de la canción (songId % 3).",
-      "status": "open"
+      "status": "fixed",
+      "note": "Necesita un APK para verse: en Expo Go y en la web sin carátulas reales vuelve a los 3 tonos."
     },
     {
       "id": "FINDING-009",
       "impact": "medium",
       "category": "surfaces",
       "summary": "En Temas, las tarjetas de los temas no retro muestran el mismo dibujo rojo y amarillo (Cinta y Dinámico son idénticas): la vista previa no deja ver el tema.",
-      "status": "open"
+      "status": "fixed"
     },
     {
       "id": "FINDING-010",
@@ -98,35 +100,36 @@
       "category": "motion",
       "summary": "Marquee (títulos que se deslizan) anima en el hilo de JS: useNativeDriver false con un listener que hace scrollTo en cada cuadro.",
       "tell": 36,
-      "status": "open"
+      "status": "fixed"
     },
     {
       "id": "FINDING-011",
       "impact": "high",
       "category": "motion",
       "summary": "No se respeta «reducir movimiento» del sistema: aperturas, marquesina, bobinas y disco giran siempre.",
-      "status": "open"
+      "status": "fixed"
     },
     {
       "id": "FINDING-012",
       "impact": "medium",
       "category": "anatomy",
       "summary": "Reproductor: la fila de acciones (Letra, Cola y 3 iconos) y la tarjeta de letra quedan bajo el pliegue; los ±10 s compiten con el tiempo y la barra.",
-      "status": "open"
+      "status": "open",
+      "note": "Sin la etiqueta y con el número de pista; la fila de acciones y la letra siguen bajo el pliegue."
     },
     {
       "id": "FINDING-013",
       "impact": "polish",
       "category": "copy",
       "summary": "Las descripciones de Temas usan jerga de diseño («scanlines», «bloques planos», «cápsulas redondas»).",
-      "status": "open"
+      "status": "fixed"
     },
     {
       "id": "FINDING-014",
       "impact": "polish",
       "category": "copy",
       "summary": "Recap usa «—» como marcador cuando no hay canción.",
-      "status": "open"
+      "status": "fixed"
     },
     {
       "id": "FINDING-015",
@@ -157,10 +160,33 @@
   ],
   "nav": "Sin cambios propuestos: 4 pestañas (Inicio, Canción, Listas, Temas), menú lateral para secciones, reproductor como capa deslizante. Orden, nombres y gestos aprendidos se conservan.",
   "unverified": [
-    "teléfono real (la depuración inalámbrica está desconectada)",
+    "teléfono real: todo el rediseño (la depuración inalámbrica está desconectada)",
+    "Dinámico con carátulas reales (necesita APK: react-native-image-colors es nativa)",
+    "letras Jersey 10 y DotGothic16 en Android",
+    "apertura «sleeve» de Funda",
     "letra del sistema a 1,3x",
-    "carátulas reales (la vista web usa canciones de muestra sin carátula)",
-    "aperturas de cada tema"
+    "«Quitar animaciones» del teléfono",
+    "icono de Funda en el lanzador"
   ],
-  "scoreNote": "Media 3,2 (B+), limitada a B mientras haya hallazgos altos abiertos. Slop: solo hallazgos 002, 003 y 010 corresponden a tells, media 3,8."
+  "scoreNote": "Media 3,9 sobre la vista web (los 10 temas en Inicio, Canción, Temas y Listas). Sin hallazgos altos abiertos. Antes: B (3,2 limitada) y A de slop.",
+  "previous": {
+    "designScore": "B",
+    "slopScore": "A",
+    "categories": {
+      "navigation": "A",
+      "anatomy": "B",
+      "typography": "C+",
+      "color": "B",
+      "surfaces": "C",
+      "states": "A",
+      "motion": "C",
+      "forms": "A",
+      "performance": "A",
+      "copy": "A-"
+    }
+  },
+  "finishReview": {
+    "disposition": "recapture",
+    "why": "impeccable pide capturas del teléfono o un emulador para una app Android; solo hay capturas de la vista web y el teléfono está desconectado. La revisión final queda pendiente del APK."
+  }
 }
