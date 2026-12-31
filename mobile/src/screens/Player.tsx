@@ -8,6 +8,7 @@ import { GameBoy } from "../components/GameBoy"
 import { LyricLine, Song } from "../data"
 import { hasInterludes, InterludeSong, interludeAt, withInterludes } from "../interludes"
 import { Marquee } from "../components/Marquee"
+import { fitDisplay } from "../components/Sleeve"
 import { Equalizer } from "../components/Pixel"
 import { Action, ActionBar, Button, Cover, IconButton, PlayButton, Press, ProgressTrack, SkipButton, T, textStyle } from "../components/ui"
 import { lyricsHaveJapanese } from "../online/romaji"
@@ -118,11 +119,8 @@ export default function Player({
         <View style={styles.header}>
           <IconButton icon="back" onPress={onClose} label="Cerrar reproductor" />
           <View style={{ alignItems: "center", flex: 1 }}>
-            <T variant="label" color={theme.c.highlight === theme.c.text ? theme.c.accent : theme.c.highlight}>
-              Ahora suena
-            </T>
-            <T variant="caption" color={theme.c.textMuted}>
-              {player.sourceLabel}
+            <T variant="caption" color={theme.c.textMuted} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+              {player.trackNo ? `${player.sourceLabel} · pista ${player.trackNo} de ${player.trackCount}` : player.sourceLabel}
             </T>
           </View>
           <IconButton icon="queue" onPress={() => setSheet("queue")} label="Cola de reproducción" />
@@ -186,6 +184,18 @@ export default function Player({
 
         <View style={{ paddingHorizontal: 20, gap: 14, paddingTop: theme.background === "tonal" ? 18 : 0 }}>
           <View style={styles.info}>
+            {player.trackNo > 0 && (
+              // The sleeve's mark: the track's number printed big, like the volume number on a compilation's spine
+              <T
+                variant="display"
+                color={theme.c.accent}
+                accessible={false}
+                maxFontSizeMultiplier={1}
+                style={[styles.trackNo, { fontSize: fitDisplay(theme, String(player.trackNo).padStart(2, "0"), 92, 64), lineHeight: fitDisplay(theme, String(player.trackNo).padStart(2, "0"), 92, 64) }]}
+              >
+                {String(player.trackNo).padStart(2, "0")}
+              </T>
+            )}
             <View style={{ flex: 1, minWidth: 0 }}>
               <Marquee variant="display" moving={playing}>
                 {song.title}
@@ -541,6 +551,7 @@ const styles = StyleSheet.create({
   bar: { paddingHorizontal: 20, paddingTop: 6, paddingBottom: 4 },
   handle: { alignSelf: "center", width: 36, height: 4, marginBottom: 4, opacity: 0.6 },
   header: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 48 },
+  trackNo: { minWidth: 48, marginRight: 10, letterSpacing: -1, textTransform: "none" },
   disc: { borderWidth: 4, alignItems: "center", justifyContent: "center" },
   groove: { position: "absolute", borderWidth: 2 },
   label: { width: 92, height: 92, borderRadius: 46, borderWidth: 4, overflow: "hidden", alignItems: "center", justifyContent: "center" },

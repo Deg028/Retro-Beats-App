@@ -582,6 +582,9 @@ export function usePlayer(device: DeviceTrack[], meta: Record<number, SongMeta>)
     shuffle,
     repeat,
     upNext,
+    /** The open song's place in the queue, counted from 1 (0 when it is not in it), and the queue's length */
+    trackNo: currentId !== null ? order.indexOf(currentId) + 1 : 0,
+    trackCount: order.length,
     sleep,
     toast,
     broken: songs.filter((s) => broken.includes(s.id)),
