@@ -1,10 +1,11 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Keyboard, StyleSheet, TextInput, View } from "react-native"
-import { lengthSuffix, Song } from "../data"
+import { fmt, Song } from "../data"
 import { isJapanese, JAPANESE } from "../alphabet"
 import AlphabetList from "../components/AlphabetList"
 import { Equalizer } from "../components/Pixel"
 import ReorderList, { justReordered } from "../components/ReorderList"
+import { SleeveHeader } from "../components/Sleeve"
 import { Button, Cover, Icon, IconButton, IconName, Press, SkeletonRows, Surface, T, textStyle } from "../components/ui"
 import { findIn, useDebounced, useSearchIndex } from "../search"
 import { useSongOrder } from "../songOrder"
@@ -44,30 +45,46 @@ export function sectionLists(library: Song[]): Record<Section, Song[]> {
 
 type RowProps = { item: Song; index: number; ranked: boolean; active: boolean; playing: boolean; lifted?: boolean; onPlay: (id: number) => void; onFav: (id: number) => void }
 
-/** One song of the list. Only the rows whose song or state changed are drawn again, so a long library stays smooth. */
+/** A duration as the time of a track on a sleeve; nothing when it is not known yet. */
+const trackTime = (seconds: number) => (seconds > 0 ? fmt(seconds) : "")
+
+/**
+ * One song of the list, set like a track on a compilation's sleeve: its number, cover, title, artist in small
+ * capitals and time, always in the same columns, with a hairline under it instead of a card. Only the rows whose
+ * song or state changed are drawn again, so a long library stays smooth.
+ */
 const SongRow = memo(function SongRow({ item, index, ranked, active, playing, lifted, onPlay, onFav }: RowProps) {
   const theme = useTheme()
   const japanese = isJapanese(item)
+  const number = String(index + 1).padStart(2, "0")
   return (
-    <Surface tone={active || lifted ? "surface2" : "surface"} style={styles.item}>
-      <Press style={styles.itemMain} radius={theme.radius.sm} scaleTo={0.97} accessibilityLabel={`Reproducir ${item.title}`} onPress={() => onPlay(item.id)}>
-        {ranked && (
-          <T variant="number" color={theme.c.highlight} style={{ width: 18 }}>
-            {index + 1}
-          </T>
-        )}
-        <Cover seed={item.id} size={44} behind={active || lifted ? theme.c.surface2 : theme.c.surface} />
-        <View style={{ flex: 1 }}>
-          <T variant="title" numberOfLines={1} style={{ fontSize: Math.min(theme.type.title.size, 16) }}>
+    <View style={[styles.item, { borderBottomColor: theme.c.border, backgroundColor: lifted ? theme.c.surface2 : "transparent" }]}>
+      <Press style={styles.itemMain} radius={theme.radius.sm} scaleTo={0.98} accessibilityLabel={`Reproducir ${item.title}`} onPress={() => onPlay(item.id)}>
+        <View style={styles.number}>
+          {active ? (
+            <Equalizer playing={playing} bars={3} height={16} color={theme.c.accent} />
+          ) : (
+            <T variant="number" color={theme.c.textMuted} maxFontSizeMultiplier={1.2} style={{ fontSize: Math.min(theme.type.number.size, 20), fontVariant: ["tabular-nums"] }}>
+              {number}
+            </T>
+          )}
+        </View>
+        <Cover seed={item.id} size={44} behind={lifted ? theme.c.surface2 : theme.c.bg} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <T variant="title" numberOfLines={1} color={active ? theme.c.accent : theme.c.text} style={{ fontSize: Math.min(theme.type.title.size, 16) }}>
             {japanese ? <T variant="label" color={theme.c.accent} accessibilityLabel="Canción en japonés">{JAPANESE} </T> : null}
             {item.title}
           </T>
-          <T variant="caption" numberOfLines={1} color={theme.c.warm}>
+          <T variant="caption" numberOfLines={1} color={theme.c.textMuted} style={styles.artist}>
             {item.artist}
-            {ranked ? ` · ${item.plays} reproducciones` : lengthSuffix(item.duration)}
+            {ranked ? ` · ${item.plays} reproducciones` : ""}
           </T>
         </View>
-        {active && <Equalizer playing={playing} bars={3} height={16} color={theme.c.accent} />}
+        {!ranked && (
+          <T variant="caption" color={theme.c.textMuted} style={styles.time}>
+            {trackTime(item.duration)}
+          </T>
+        )}
       </Press>
       <IconButton
         icon={item.fav ? "heartOn" : "heart"}
@@ -76,9 +93,17 @@ const SongRow = memo(function SongRow({ item, index, ranked, active, playing, li
         color={item.fav ? theme.c.accent : theme.c.textMuted}
         boxed={false}
       />
-    </Surface>
+    </View>
   )
 })
+
+/** Hours and minutes of a list, as printed under a compilation's title. */
+function totalTime(songs: Song[]) {
+  const minutes = Math.round(songs.reduce((sum, s) => sum + (s.duration > 0 ? s.duration : 0), 0) / 60)
+  if (minutes < 1) return ""
+  const h = Math.floor(minutes / 60)
+  return h ? `${h} h ${minutes % 60} min` : `${minutes} min`
+}
 
 export default function Home({
   player,
@@ -137,57 +162,51 @@ export default function Home({
   }, [])
   const onFav = useCallback((id: number) => latest.current.player.toggleFav(id), [])
 
+  const searchBox = (
+    <View style={[styles.search, { borderRadius: theme.radius.md, backgroundColor: theme.c.bg }]}>
+      <Icon name="search" size={20} color={theme.c.textMuted} />
+      <TextInput
+        autoFocus
+        value={query}
+        onChangeText={setQuery}
+        placeholder="Título o artista"
+        placeholderTextColor={theme.c.textMuted}
+        returnKeyType="search"
+        autoCorrect={false}
+        accessibilityLabel="Buscar canción por título o artista"
+        style={[textStyle(theme, "body"), styles.input, { color: theme.c.text, textTransform: "none" }]}
+      />
+      {!!query && <IconButton icon="close" onPress={() => setQuery("")} label="Borrar lo escrito" color={theme.c.textMuted} size={20} boxed={false} />}
+    </View>
+  )
+  const shown = found ?? lists[section]
+  const time = totalTime(shown)
+  const line =
+    section === "added" ? [`${lists.fav.length} favoritas`, time].filter(Boolean).join(" · ")
+    : section === "top" ? "Las más escuchadas"
+    : section === "recent" ? ["Escuchadas hace poco", time].filter(Boolean).join(" · ")
+    : [time].filter(Boolean).join(" · ") || "Canciones"
+  const sleeve = (
+    <SleeveHeader
+      title={found ? "Buscar" : current.label}
+      count={shown.length}
+      line={found ? (found.length === 1 ? "1 resultado" : `${found.length} resultados`) : line}
+      playing={playing}
+      searching={searching}
+      onMenu={onOpenMenu}
+      onSearch={() => (searching ? closeSearch() : setSearching(true))}
+      onMix={() => {
+        player.playMix()
+        onOpenPlayer()
+      }}
+      mixDisabled={!library.length}
+      search={searchBox}
+    />
+  )
+
   return (
     <View style={{ flex: 1 }}>
-      <View style={styles.topBar}>
-        <Press
-          onPress={onOpenMenu}
-          accessibilityRole="button"
-          accessibilityLabel={`Sección: ${current.label}. Abrir menú`}
-          radius={theme.radius.md}
-          style={[
-            styles.trigger,
-            { borderRadius: theme.radius.md, borderWidth: theme.border, borderColor: theme.c.border, backgroundColor: theme.c.surface },
-          ]}
-        >
-          <Icon name="menu" size={22} color={theme.c.accent} />
-          <View>
-            <T variant="label" color={theme.c.textMuted} style={{ fontSize: Math.min(theme.type.label.size, 10) }}>
-              Inicio
-            </T>
-            <T variant="title" style={{ fontSize: Math.min(theme.type.title.size, 17) }}>
-              {current.label}
-            </T>
-          </View>
-        </Press>
-        <View style={styles.topRight}>
-          <IconButton icon={searching ? "close" : "search"} onPress={() => (searching ? closeSearch() : setSearching(true))} label={searching ? "Cerrar la búsqueda" : "Buscar canción"} color={theme.c.accent} />
-          {!searching && <Equalizer playing={playing} bars={7} height={28} color={theme.c.accent} />}
-        </View>
-      </View>
-      {searching && (
-        <View
-          style={[
-            styles.search,
-            { borderRadius: theme.radius.md, borderWidth: theme.border, borderColor: theme.c.accent, backgroundColor: theme.c.surface },
-          ]}
-        >
-          <Icon name="search" size={20} color={theme.c.textMuted} />
-          <TextInput
-            autoFocus
-            value={query}
-            onChangeText={setQuery}
-            placeholder="Título o artista"
-            placeholderTextColor={theme.c.textMuted}
-            returnKeyType="search"
-            autoCorrect={false}
-            accessibilityLabel="Buscar canción por título o artista"
-            style={[textStyle(theme, "body"), styles.input, { color: theme.c.text, textTransform: "none" }]}
-          />
-          {!!query && <IconButton icon="close" onPress={() => setQuery("")} label="Borrar lo escrito" color={theme.c.textMuted} size={20} boxed={false} />}
-        </View>
-      )}
-
+      {(alpha || searching) && sleeve}
       {alpha ? (
         <AlphabetList
           songs={list}
@@ -206,10 +225,13 @@ export default function Home({
         reorderable={reorderable}
         onMove={(from, to) => songOrder.move(list, from, to)}
         contentContainerStyle={styles.content}
+        pad={0}
+        gap={0}
         header={
-          <View style={{ gap: 12, marginBottom: 16 }}>
+          <View>
+            {!searching && sleeve}
             {found && (
-              <T variant="caption" color={theme.c.textMuted}>
+              <T variant="caption" color={theme.c.textMuted} style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
                 {found.length === 1 ? "1 resultado" : `${found.length} resultados`}
               </T>
             )}
@@ -224,42 +246,14 @@ export default function Home({
                 <Button label="Buscar" icon="player" onPress={onOpenScan} />
               </Surface>
             )}
-          {!found && (
-          <Surface style={styles.stats}>
-            {/* The figure is what matters, the word under it only says what it counts; neither ever breaks a word in two */}
-            <View style={{ flex: 1, gap: 2 }}>
-              <T variant="title" numberOfLines={1}>
-                {library.length}
-              </T>
-              <T variant="caption" color={theme.c.textMuted} numberOfLines={1}>
-                canciones
-              </T>
-            </View>
-            <View style={{ flex: 1, gap: 2 }}>
-              <T variant="title" numberOfLines={1}>
-                {lists.fav.length}
-              </T>
-              <T variant="caption" color={theme.c.textMuted} numberOfLines={1}>
-                favoritas
-              </T>
-            </View>
-            <Button
-              label="Mix"
-              icon="shuffle"
-              disabled={!library.length}
-              onPress={() => {
-                player.playMix()
-                onOpenPlayer()
-              }}
-            />
-          </Surface>
-          )}
           </View>
         }
         ListEmptyComponent={
           // While the saved list is read or the first scan runs, placeholder rows keep the screen's shape
           !found && lib.loading ? (
-            <SkeletonRows />
+            <View style={{ paddingHorizontal: 16 }}>
+              <SkeletonRows />
+            </View>
           ) : (
             <T variant="caption" color={theme.c.textMuted} style={{ textAlign: "center", marginTop: 24 }}>
               {found ? `Nada coincide con «${asked.trim()}»` : EMPTY[section]}
@@ -280,14 +274,13 @@ export default function Home({
 }
 
 const styles = StyleSheet.create({
-  topBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4 },
-  topRight: { flexDirection: "row", alignItems: "center", gap: 8 },
-  search: { flexDirection: "row", alignItems: "center", gap: 8, marginHorizontal: 16, marginBottom: 8, paddingLeft: 12, paddingRight: 4, minHeight: 46 },
+  search: { flexDirection: "row", alignItems: "center", gap: 8, paddingLeft: 12, paddingRight: 4, minHeight: 48 },
   input: { flex: 1, paddingVertical: 8 },
-  trigger: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8, paddingLeft: 12, paddingRight: 10 },
   content: { paddingBottom: 24 },
-  stats: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14 },
-  banner: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12 },
-  item: { flexDirection: "row", alignItems: "center", paddingLeft: 10, paddingRight: 4, paddingVertical: 8 },
-  itemMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12 },
+  banner: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12, marginHorizontal: 16, marginBottom: 8 },
+  item: { flexDirection: "row", alignItems: "center", minHeight: 64, marginHorizontal: 16, paddingRight: 0, borderBottomWidth: StyleSheet.hairlineWidth },
+  itemMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12, minHeight: 63 },
+  number: { width: 30, alignItems: "flex-start", justifyContent: "center" },
+  artist: { fontSize: 11, lineHeight: 15, letterSpacing: 0.8, textTransform: "uppercase" },
+  time: { minWidth: 36, textAlign: "right", fontVariant: ["tabular-nums"] },
 })
