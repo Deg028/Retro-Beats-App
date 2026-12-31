@@ -1,0 +1,29 @@
+# What EAS uploads for a build. Only the app in mobile/ is needed: the old APKs in
+# apk/ (over 1 GB) and the backups would otherwise be copied to the temp folder first.
+/*
+!/mobile
+
+# Same as mobile/.gitignore
+node_modules/
+.expo/
+dist/
+web-build/
+dist-web/
+expo-env.d.ts
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+.metro-health-check*
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+.DS_Store
+*.pem
+.env*
+*.tsbuildinfo
+/mobile/ios
+/mobile/android
