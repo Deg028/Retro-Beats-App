@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react"
-import { Animated, ScrollView, ScrollViewInstance, StyleProp, TextStyle, View } from "react-native"
+import { useEffect, useState } from "react"
+import { Animated, ScrollView, StyleProp, TextStyle, View } from "react-native"
+import { useReducedMotion } from "../reducedMotion"
 import { T } from "./ui"
 import { TextRole } from "../themes/themes"
 
@@ -17,31 +18,30 @@ const TAIL = 24
 export function Marquee({ children, variant, color, style, moving }: { children: string; variant: TextRole; color?: string; style?: StyleProp<TextStyle>; moving: boolean }) {
   const [boxWidth, setBoxWidth] = useState(0)
   const [textWidth, setTextWidth] = useState(0)
-  const scroller = useRef<ScrollViewInstance>(null)
+  const [x] = useState(() => new Animated.Value(0))
+  const still = useReducedMotion()
   const overflow = boxWidth > 0 && textWidth > boxWidth + 1
-  const run = moving && overflow
+  const run = moving && overflow && !still
 
+  // The line slides on the native driver (a transform), so the title moves smoothly even while JavaScript is busy
   useEffect(() => {
-    const box = scroller.current
     if (!run) return
-    const x = new Animated.Value(0)
-    const sub = x.addListener(({ value }) => box?.scrollTo({ x: value, animated: false }))
     const distance = textWidth - boxWidth + TAIL
+    x.setValue(0)
     const loop = Animated.loop(
       Animated.sequence([
         Animated.delay(PAUSE_START),
-        Animated.timing(x, { toValue: distance, duration: (distance / SPEED) * 1000, easing: (t) => t, useNativeDriver: false }),
+        Animated.timing(x, { toValue: -distance, duration: (distance / SPEED) * 1000, easing: (t) => t, useNativeDriver: true }),
         Animated.delay(PAUSE_END),
-        Animated.timing(x, { toValue: 0, duration: 250, useNativeDriver: false }),
+        Animated.timing(x, { toValue: 0, duration: 250, useNativeDriver: true }),
       ]),
     )
     loop.start()
     return () => {
       loop.stop()
-      x.removeListener(sub)
-      box?.scrollTo({ x: 0, animated: false })
+      x.setValue(0)
     }
-  }, [run, textWidth, boxWidth])
+  }, [run, textWidth, boxWidth, x])
 
   return (
     <View onLayout={(e) => setBoxWidth(e.nativeEvent.layout.width)} style={{ overflow: "hidden" }}>
@@ -60,11 +60,11 @@ export function Marquee({ children, variant, color, style, moving }: { children:
         </T>
       </ScrollView>
       {run ? (
-        <ScrollView ref={scroller} horizontal scrollEnabled={false} showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingRight: TAIL }}>
+        <Animated.View style={{ width: textWidth + TAIL, transform: [{ translateX: x }] }}>
           <T variant={variant} color={color} style={style} numberOfLines={1}>
             {children}
           </T>
-        </ScrollView>
+        </Animated.View>
       ) : (
         <T variant={variant} color={color} style={style} numberOfLines={1}>
           {children}
