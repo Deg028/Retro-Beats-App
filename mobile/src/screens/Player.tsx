@@ -8,7 +8,7 @@ import { GameBoy } from "../components/GameBoy"
 import { LyricLine, Song } from "../data"
 import { hasInterludes, InterludeSong, interludeAt, withInterludes } from "../interludes"
 import { Marquee } from "../components/Marquee"
-import { fitDisplay } from "../components/Sleeve"
+import { figureSpacing, fitDisplay } from "../components/Sleeve"
 import { useReducedMotion } from "../reducedMotion"
 import { Equalizer } from "../components/Pixel"
 import { Action, ActionBar, Button, Cover, IconButton, PlayButton, Press, ProgressTrack, SkipButton, T, textStyle } from "../components/ui"
@@ -54,6 +54,8 @@ export default function Player({
   // responder: the ScrollView takes a drag natively after about 8 dp, so a quick drag used to reach it before the JS
   // responder could claim it and the cover only twitched. Upwards it fails at once, so scrolling is left alone.
   const [atTop, setAtTop] = useState(true)
+  // The player's own height (the layer between the status bar and the tab bar)
+  const [room, setRoom] = useState(0)
   const dragOnContent = usePanGesture({
     enabled: atTop,
     activeOffsetY: [-10000, 5],
@@ -86,11 +88,14 @@ export default function Player({
     )
   }
 
-  const coverSize = theme.cover === "disc" ? 210 : Math.min(width - 72, theme.signature === "reels" ? 250 : 290)
+  // The picture takes what is left once the title, the bar, the controls, the actions and the first lines of the
+  // lyrics are counted, so all of them show without scrolling (FINDING-012); never under 170 dp or over 290
+  const picture = Math.round(Math.max(170, Math.min(290, (room || height * 0.78) - 540)))
+  const coverSize = theme.cover === "disc" ? Math.min(210, picture) : Math.min(width - 72, theme.signature === "reels" ? picture - 44 : picture)
   const coverBehind = theme.background === "tonal" ? theme.c.tonal : theme.c.bg
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.c.bg }}>
+    <View style={{ flex: 1, backgroundColor: theme.c.bg }} onLayout={(e) => setRoom(e.nativeEvent.layout.height)}>
       {theme.background === "artGlow" && (
         <View pointerEvents="none" style={StyleSheet.absoluteFill}>
           <View style={{ position: "absolute", top: -60, left: -80, opacity: 0.4 }}>
@@ -138,7 +143,7 @@ export default function Player({
       >
         <View
           style={[
-            { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 20, gap: 16 },
+            { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 12, gap: 10 },
             theme.background === "tonal" && { backgroundColor: theme.c.tonal, borderBottomLeftRadius: theme.radius.lg + 8, borderBottomRightRadius: theme.radius.lg + 8 },
           ]}
         >
@@ -146,7 +151,7 @@ export default function Player({
             {theme.signature === "lcd" ? (
               <GameBoy
                 seed={song.id}
-                width={Math.min(width - 120, 236)}
+                width={Math.min(width - 120, 236, Math.round(picture / 1.6))}
                 playing={playing}
                 fav={song.fav}
                 onToggle={player.togglePlaying}
@@ -184,7 +189,7 @@ export default function Player({
           </Animated.View>
         </View>
 
-        <View style={{ paddingHorizontal: 20, gap: 14, paddingTop: theme.background === "tonal" ? 18 : 0 }}>
+        <View style={{ paddingHorizontal: 20, gap: 10, paddingTop: theme.background === "tonal" ? 12 : 0 }}>
           <View style={styles.info}>
             {player.trackNo > 0 && (
               // The sleeve's mark: the track's number printed big, like the volume number on a compilation's spine
@@ -193,7 +198,7 @@ export default function Player({
                 color={theme.c.accent}
                 accessible={false}
                 maxFontSizeMultiplier={1}
-                style={[styles.trackNo, { fontSize: fitDisplay(theme, String(player.trackNo).padStart(2, "0"), 70, 56), lineHeight: fitDisplay(theme, String(player.trackNo).padStart(2, "0"), 70, 56) }]}
+                style={[styles.trackNo, { letterSpacing: figureSpacing(theme) / 2, fontSize: fitDisplay(theme, String(player.trackNo).padStart(2, "0"), 70, 56), lineHeight: fitDisplay(theme, String(player.trackNo).padStart(2, "0"), 70, 56) }]}
               >
                 {String(player.trackNo).padStart(2, "0")}
               </T>
@@ -553,7 +558,7 @@ const styles = StyleSheet.create({
   bar: { paddingHorizontal: 20, paddingTop: 6, paddingBottom: 4 },
   handle: { alignSelf: "center", width: 36, height: 4, marginBottom: 4, opacity: 0.6 },
   header: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 48 },
-  trackNo: { minWidth: 48, marginRight: 10, letterSpacing: -1, textTransform: "none" },
+  trackNo: { minWidth: 48, marginRight: 10, textTransform: "none" },
   disc: { borderWidth: 4, alignItems: "center", justifyContent: "center" },
   groove: { position: "absolute", borderWidth: 2 },
   label: { width: 92, height: 92, borderRadius: 46, borderWidth: 4, overflow: "hidden", alignItems: "center", justifyContent: "center" },
