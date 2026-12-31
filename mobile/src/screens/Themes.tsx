@@ -1,8 +1,8 @@
 import { useState } from "react"
 import { FlatList, StyleSheet, Text, View, ScrollView } from "react-native"
-import { PixelCover } from "../components/Pixel"
+import { fitDisplay, SleeveCut } from "../components/Sleeve"
 import { tick } from "../haptics"
-import { cappedSize, Chip, Icon, Press, Surface, T, textStyle } from "../components/ui"
+import { cappedSize, Chip, Icon, Press, T, textStyle } from "../components/ui"
 import { useThemeControl } from "../themes/ThemeContext"
 import { CATEGORY_LABEL, Theme, ThemeCategory, THEMES } from "../themes/themes"
 
@@ -32,17 +32,8 @@ export default function Themes() {
         <View style={{ gap: 14, marginBottom: 16 }}>
           <T variant="display">Temas</T>
           <T variant="caption" color={theme.c.textMuted}>
-            Cambia colores, letras, formas y el icono de la app.
+            {`Cada tema es un volumen: cambia colores, letras, formas y el icono de la app. Ahora: ${current.name}. ${current.tagline}`}
           </T>
-          <Surface style={{ padding: 14, gap: 4 }}>
-            <T variant="label" color={theme.c.highlight}>
-              Tema actual · {CATEGORY_LABEL[current.category]}
-            </T>
-            <T variant="title">{current.name}</T>
-            <T variant="caption" color={theme.c.textMuted}>
-              {current.tagline}
-            </T>
-          </Surface>
           {/* One row that slides, so the filters never take two lines */}
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
             {FILTERS.map((f) => (
@@ -61,7 +52,8 @@ export default function Themes() {
 
 function ThemeCard({ t, selected, onPress }: { t: Theme; selected: boolean; onPress: () => void }) {
   const { theme } = useThemeControl()
-  const playRadius = t.play === "circle" ? 18 : t.play === "sticker" ? 10 : t.play === "morph" ? 12 : 0
+  // Each theme is a volume of the compilation, numbered in the order of the list
+  const volume = String(THEMES.indexOf(t) + 1).padStart(2, "0")
   return (
     <Press
       onPress={onPress}
@@ -71,51 +63,28 @@ function ThemeCard({ t, selected, onPress }: { t: Theme; selected: boolean; onPr
       accessibilityState={{ checked: selected }}
       accessibilityLabel={`Tema ${t.name}, ${CATEGORY_LABEL[t.category]}`}
       // No outline, like the themes themselves; the chosen one is ringed in the accent so it is clear which it is
-      style={[styles.card, { borderColor: theme.c.accent, borderWidth: selected ? 3 : 0 }]}
+      style={[styles.card, { borderColor: theme.c.accent, borderWidth: selected ? 3 : 0, backgroundColor: t.c.bg }]}
     >
-      <View style={[styles.preview, { backgroundColor: t.c.bg }]}>
-        <View style={[styles.previewTop, t.background === "tonal" && { backgroundColor: t.c.tonal }]}>
-          <View
-            style={{
-              borderRadius: t.cover === "disc" ? 40 : Math.min(t.radius.cover, 14),
-              overflow: "hidden",
-              borderWidth: t.c.coverBorder ? 2 : 0,
-              borderColor: t.c.coverBorder,
-            }}
-          >
-            {t.category === "retro" ? <PixelCover seed={3} size={76} palette={t.c.cover} bg={t.c.coverBg} /> : <SoftCover size={76} palette={t.c.cover} />}
-          </View>
-        </View>
-        <Text numberOfLines={1} style={[textStyle(t, "title"), { fontSize: Math.min(t.type.title.size, 14), lineHeight: 20 }]}>
+      {/* A small Inicio of that theme: its sleeve with the volume number and name, and the first tracks */}
+      <View style={[styles.sleeve, { backgroundColor: t.c.field }]}>
+        {t.c.field2 && <SleeveCut color={t.c.field2} />}
+        <Text style={[textStyle(t, "display"), styles.volume, { color: t.c.onField, fontSize: fitDisplay(t, volume, 70, 54), lineHeight: fitDisplay(t, volume, 70, 54) }]}>{volume}</Text>
+        <Text numberOfLines={1} style={[textStyle(t, "display"), { color: t.c.onField, fontSize: fitDisplay(t, t.name, 120, 22), lineHeight: fitDisplay(t, t.name, 120, 22) * 1.2 }]}>
           {t.name}
         </Text>
-        <View style={styles.previewRow}>
-          <View style={{ flex: 1, height: 6, borderRadius: t.pixelCorners || t.progress === "blocks" ? 0 : 3, backgroundColor: t.c.surface2, overflow: "hidden" }}>
-            <View style={{ width: "45%", height: 6, backgroundColor: t.c.accent }} />
-          </View>
-          <View
-            style={{
-              width: 36,
-              height: 36,
-              borderRadius: playRadius,
-              backgroundColor: t.c.accent,
-              borderWidth: 0,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <View style={styles.triangle}>
-              <View style={[styles.triangleShape, { borderLeftColor: t.c.onAccent }]} />
+      </View>
+      <View style={styles.tracks}>
+        {[0.8, 0.62, 0.7].map((w, i) => (
+          <View key={i} style={[styles.track, { borderBottomColor: t.c.border }]}>
+            <Text style={[textStyle(t, "number"), { fontSize: Math.min(t.type.number.size, 14), lineHeight: 16, color: i === 0 ? t.c.accent : t.c.textMuted, width: 20 }]}>{`0${i + 1}`}</Text>
+            <View style={{ flex: 1, gap: 4 }}>
+              <View style={{ width: `${w * 100}%`, height: 5, backgroundColor: i === 0 ? t.c.accent : t.c.text, borderRadius: t.radius.sm ? 3 : 0 }} />
+              <View style={{ width: `${w * 60}%`, height: 4, backgroundColor: t.c.textMuted, opacity: 0.6, borderRadius: t.radius.sm ? 2 : 0 }} />
             </View>
           </View>
-        </View>
-        <View style={styles.swatches}>
-          {[t.c.accent, t.c.highlight, t.c.warm, t.c.surface2].map((c, i) => (
-            <View key={i} style={[styles.swatch, { backgroundColor: c, borderColor: t.c.border }]} />
-          ))}
-        </View>
+        ))}
       </View>
-      <View style={styles.meta}>
+      <View style={[styles.meta, { backgroundColor: theme.c.surface }]}>
         <T variant="label" color={theme.c.textMuted} style={{ flex: 1, fontSize: cappedSize(theme, "label", 11) }}>
           {CATEGORY_LABEL[t.category]}
         </T>
@@ -125,26 +94,13 @@ function ThemeCard({ t, selected, onPress }: { t: Theme; selected: boolean; onPr
   )
 }
 
-/** A plain abstract cover in the theme's colours for the cards of the modern themes (the retro ones keep the pixel art) */
-function SoftCover({ size, palette }: { size: number; palette: [string, string, string] }) {
-  return (
-    <View style={{ width: size, height: size, backgroundColor: palette[0], overflow: "hidden" }}>
-      <View style={{ position: "absolute", width: size * 1.1, height: size * 1.1, borderRadius: size, backgroundColor: palette[1], left: -size * 0.35, top: size * 0.45 }} />
-      <View style={{ position: "absolute", width: size * 0.5, height: size * 0.5, borderRadius: size, backgroundColor: palette[2], right: size * 0.1, top: size * 0.12 }} />
-    </View>
-  )
-}
-
 const styles = StyleSheet.create({
   content: { padding: 16, paddingBottom: 24 },
   filters: { flexDirection: "row", gap: 8, paddingRight: 8 },
   card: { flex: 1, borderRadius: 18, overflow: "hidden" },
-  preview: { padding: 12, gap: 10 },
-  previewTop: { alignItems: "center", paddingVertical: 10, borderRadius: 12 },
-  previewRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  triangle: { marginLeft: 3 },
-  triangleShape: { width: 0, height: 0, borderTopWidth: 7, borderBottomWidth: 7, borderLeftWidth: 11, borderTopColor: "transparent", borderBottomColor: "transparent" },
-  swatches: { flexDirection: "row", gap: 6 },
-  swatch: { width: 16, height: 16, borderRadius: 4, borderWidth: 1 },
-  meta: { flexDirection: "row", alignItems: "center", paddingHorizontal: 12, paddingVertical: 8 },
+  sleeve: { height: 104, justifyContent: "flex-end", padding: 10, overflow: "hidden" },
+  volume: { position: "absolute", right: 8, top: 6, letterSpacing: -1, textTransform: "none" },
+  tracks: { paddingHorizontal: 10, paddingVertical: 6 },
+  track: { flexDirection: "row", alignItems: "center", gap: 8, height: 26, borderBottomWidth: StyleSheet.hairlineWidth },
+  meta: { flexDirection: "row", alignItems: "center", paddingHorizontal: 12, minHeight: 40 },
 })
