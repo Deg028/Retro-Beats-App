@@ -6,7 +6,7 @@ import AlphabetList from "../components/AlphabetList"
 import { Equalizer } from "../components/Pixel"
 import ReorderList, { justReordered } from "../components/ReorderList"
 import { SleeveHeader } from "../components/Sleeve"
-import { Button, cappedSize, Cover, Icon, IconButton, IconName, Press, SkeletonRows, Surface, T, textStyle } from "../components/ui"
+import { Button, Cover, Icon, IconButton, IconName, Press, SkeletonRows, Surface, T, textStyle } from "../components/ui"
 import { findIn, useDebounced, useSearchIndex } from "../search"
 import { useSongOrder } from "../songOrder"
 import { useTheme } from "../themes/ThemeContext"
@@ -49,27 +49,17 @@ type RowProps = { item: Song; index: number; ranked: boolean; active: boolean; p
 const trackTime = (seconds: number) => (seconds > 0 ? fmt(seconds) : "")
 
 /**
- * One song of the list, set like a track on a compilation's sleeve: its number, cover, title, artist in small
- * capitals and time, always in the same columns, with a hairline under it instead of a card. Only the rows whose
- * song or state changed are drawn again, so a long library stays smooth.
+ * One song of the list: cover, title, artist in small capitals and time, always in the same columns, with a hairline
+ * under it instead of a card; the playing one shows the equalizer in place of its time. Only the rows whose song or
+ * state changed are drawn again, so a long library stays smooth.
  */
-const SongRow = memo(function SongRow({ item, index, ranked, active, playing, lifted, onPlay, onFav }: RowProps) {
+const SongRow = memo(function SongRow({ item, ranked, active, playing, lifted, onPlay, onFav }: RowProps) {
   const theme = useTheme()
   const japanese = isJapanese(item)
-  const number = String(index + 1).padStart(2, "0")
   return (
     <View style={[styles.item, { borderBottomColor: theme.c.border, backgroundColor: lifted ? theme.c.surface2 : "transparent" }]}>
       <Press style={styles.itemMain} radius={theme.radius.sm} scaleTo={0.98} accessibilityLabel={`Reproducir ${item.title}`} onPress={() => onPlay(item.id)}>
-        <View style={styles.number}>
-          {active ? (
-            <Equalizer playing={playing} bars={3} height={16} color={theme.c.accent} />
-          ) : (
-            <T variant="number" color={theme.c.textMuted} maxFontSizeMultiplier={1.2} style={{ fontSize: cappedSize(theme, "number", 18), fontVariant: ["tabular-nums"] }}>
-              {number}
-            </T>
-          )}
-        </View>
-        <Cover seed={item.id} size={44} behind={lifted ? theme.c.surface2 : theme.c.bg} />
+        <Cover seed={item.id} size={48} behind={lifted ? theme.c.surface2 : theme.c.bg} />
         <View style={{ flex: 1, gap: 2 }}>
           <T variant="title" numberOfLines={1} color={active ? theme.c.accent : theme.c.text} style={{ fontSize: Math.min(theme.type.title.size, 16) }}>
             {japanese ? <T variant="label" color={theme.c.accent} accessibilityLabel="Canción en japonés">{JAPANESE} </T> : null}
@@ -80,10 +70,16 @@ const SongRow = memo(function SongRow({ item, index, ranked, active, playing, li
             {ranked ? ` · ${item.plays} reproducciones` : ""}
           </T>
         </View>
-        {!ranked && (
-          <T variant="caption" color={theme.c.textMuted} style={styles.time}>
-            {trackTime(item.duration)}
-          </T>
+        {active ? (
+          <View style={styles.time}>
+            <Equalizer playing={playing} bars={3} height={16} color={theme.c.accent} />
+          </View>
+        ) : (
+          !ranked && (
+            <T variant="caption" color={theme.c.textMuted} style={styles.time}>
+              {trackTime(item.duration)}
+            </T>
+          )
         )}
       </Press>
       <IconButton
@@ -282,7 +278,6 @@ const styles = StyleSheet.create({
   banner: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12, marginHorizontal: 16, marginBottom: 8 },
   item: { flexDirection: "row", alignItems: "center", minHeight: 64, marginHorizontal: 16, paddingRight: 0, borderBottomWidth: StyleSheet.hairlineWidth },
   itemMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12, minHeight: 63 },
-  number: { width: 30, alignItems: "flex-start", justifyContent: "center" },
   artist: { fontSize: 11, lineHeight: 15, letterSpacing: 0.8, textTransform: "uppercase" },
-  time: { minWidth: 36, textAlign: "right", fontVariant: ["tabular-nums"] },
+  time: { minWidth: 36, textAlign: "right", alignItems: "flex-end", fontVariant: ["tabular-nums"] },
 })

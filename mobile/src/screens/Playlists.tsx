@@ -4,7 +4,7 @@ import { fmt, Song } from "../data"
 import { isJapanese, JAPANESE } from "../alphabet"
 import AlphabetList from "../components/AlphabetList"
 import ReorderList, { justReordered } from "../components/ReorderList"
-import { Button, cappedSize, Cover, Icon, IconButton, Press, Surface, T, textStyle } from "../components/ui"
+import { Button, Cover, Icon, IconButton, Press, Surface, T, textStyle } from "../components/ui"
 import { findIn, searchKey, searchWords, useDebounced, useSearchIndex } from "../search"
 import { MAX_NAME, Playlist, PlaylistsApi } from "../playlists"
 import { moved } from "../songOrder"
@@ -183,8 +183,8 @@ export default function Playlists({ playlists, player, onOpenPlayer }: { playlis
               La lista está vacía. Usa «Agregar canciones» para elegir las que quieras.
             </T>
           }
-          renderRow={(item, index, lifted) => (
-            // The same columns as Inicio: number, cover, title, artist in small capitals and time, with a hairline
+          renderRow={(item, _index, lifted) => (
+            // The same columns as Inicio: cover, title, artist in small capitals and time, with a hairline
             <View style={[styles.track, { borderBottomColor: theme.c.border, backgroundColor: lifted ? theme.c.surface2 : "transparent" }]}>
               <Press
                 style={styles.itemMain}
@@ -197,10 +197,7 @@ export default function Playlists({ playlists, player, onOpenPlayer }: { playlis
                   onOpenPlayer()
                 }}
               >
-                <T variant="number" color={item.id === player.currentId ? theme.c.accent : theme.c.textMuted} maxFontSizeMultiplier={1.2} style={{ width: 30, fontSize: cappedSize(theme, "number", 18), fontVariant: ["tabular-nums"] }}>
-                  {String(index + 1).padStart(2, "0")}
-                </T>
-                <Cover seed={item.id} size={44} behind={lifted ? theme.c.surface2 : theme.c.bg} />
+                <Cover seed={item.id} size={48} behind={lifted ? theme.c.surface2 : theme.c.bg} />
                 <View style={{ flex: 1, gap: 2 }}>
                   <T variant="title" numberOfLines={1} color={item.id === player.currentId ? theme.c.accent : theme.c.text} style={{ fontSize: Math.min(theme.type.title.size, 16) }}>
                     {item.title}

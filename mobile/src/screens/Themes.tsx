@@ -76,7 +76,7 @@ function ThemeCard({ t, selected, onPress }: { t: Theme; selected: boolean; onPr
       <View style={styles.tracks}>
         {[0.8, 0.62, 0.7].map((w, i) => (
           <View key={i} style={[styles.track, { borderBottomColor: t.c.border }]}>
-            <Text style={[textStyle(t, "number"), { fontSize: Math.min(t.type.number.size, 14), lineHeight: 16, color: i === 0 ? t.c.accent : t.c.textMuted, width: 20 }]}>{`0${i + 1}`}</Text>
+            <View style={{ width: 18, height: 18, backgroundColor: i === 0 ? t.c.accent : t.c.surface2, borderRadius: Math.min(t.radius.cover, 4) }} />
             <View style={{ flex: 1, gap: 4 }}>
               <View style={{ width: `${w * 100}%`, height: 5, backgroundColor: i === 0 ? t.c.accent : t.c.text, borderRadius: t.radius.sm ? 3 : 0 }} />
               <View style={{ width: `${w * 60}%`, height: 4, backgroundColor: t.c.textMuted, opacity: 0.6, borderRadius: t.radius.sm ? 2 : 0 }} />
