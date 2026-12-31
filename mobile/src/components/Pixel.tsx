@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { useReducedMotion } from "../reducedMotion"
 import { StyleProp, View, ViewStyle } from "react-native"
 import Svg, { Path } from "react-native-svg"
 import { colors } from "../theme"
@@ -140,11 +141,12 @@ export function Equalizer({
   // Square bars suit the retro themes; the others get thinner bars with round ends
   const square = theme.pixelCorners || theme.motion === "stepped"
   const [tick, setTick] = useState(0)
+  const still = useReducedMotion()
   useEffect(() => {
-    if (!playing) return
+    if (!playing || still) return
     const timer = setInterval(() => setTick((t) => t + 1), EQ_TICK_MS)
     return () => clearInterval(timer)
-  }, [playing])
+  }, [playing, still])
 
   return (
     <View style={{ height, flexDirection: "row", alignItems: "flex-end", gap: 3 }}>

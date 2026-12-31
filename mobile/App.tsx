@@ -2,6 +2,7 @@ import { lazy, ReactNode, Suspense, useCallback, useEffect, useEffectEvent, useL
 import { Animated, BackHandler, Easing, PanResponder, Platform, Pressable, StyleSheet, useWindowDimensions, View } from "react-native"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { StatusBar } from "expo-status-bar"
+import { reduceMotion } from "./src/reducedMotion"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context"
 import { useThemeFonts } from "./src/fonts"
@@ -199,6 +200,7 @@ function Shell({ player, lib, info, playlists, listening }: { player: PlayerApi;
     const from = enterFrom.current
     if (from === null) return
     enterFrom.current = null
+    if (reduceMotion()) return slide.setValue(0)
     slide.setValue(from * width * 0.3)
     Animated.spring(slide, { toValue: 0, stiffness: 300, damping: 32, mass: 1, useNativeDriver: true }).start()
   }, [tab, slide, width])
@@ -244,7 +246,7 @@ function Shell({ player, lib, info, playlists, listening }: { player: PlayerApi;
 
   const closePlayer = () => {
     const out =
-      theme.motion === "stepped"
+      theme.motion === "stepped" || reduceMotion()
         ? motion(theme, layerY, height, 280)
         : Animated.timing(layerY, { toValue: height, duration: 200, easing: Easing.in(Easing.cubic), useNativeDriver: true })
     out.start(({ finished }) => finished && setPlayerOpen(false))

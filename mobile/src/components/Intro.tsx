@@ -7,6 +7,7 @@ import { Icon, PixelCorners, steps } from "./ui"
 import { useTheme } from "../themes/ThemeContext"
 import { Theme } from "../themes/themes"
 import { VERSION_LABEL } from "../version"
+import { useReducedMotion } from "../reducedMotion"
 
 // Each opening is driven by one 0..1 value; retro intros advance in visible frames
 const SPEC: Record<Theme["intro"], { duration: number; frames?: number }> = {
@@ -44,15 +45,22 @@ export default function Intro({ onDone }: { onDone: () => void }) {
   const [t] = useState(() => new Animated.Value(0))
   const finish = useEffectEvent(onDone)
   const { duration, frames } = SPEC[theme.intro]
+  const still = useReducedMotion()
 
   useEffect(() => {
+    // Less movement asked by the phone: the opening shows its last frame for a moment instead of playing
+    if (still) {
+      t.setValue(1)
+      const timer = setTimeout(() => finish(), 700)
+      return () => clearTimeout(timer)
+    }
     const anim = Animated.sequence([
       Animated.timing(t, { toValue: 1, duration, easing: frames ? steps(frames) : Easing.linear, useNativeDriver: true }),
       Animated.delay(250),
     ])
     anim.start(({ finished }) => finished && finish())
     return () => anim.stop()
-  }, [t, duration, frames])
+  }, [t, duration, frames, still])
 
   const Body = { coin: Coin, boot: Boot, tape: Tape, morph: Morph, flicker: Flicker, fade: Fade, vinyl: Vinyl, terminal: Terminal, sleeve: Sleeve }[theme.intro]
   return (

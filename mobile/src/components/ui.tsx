@@ -1,4 +1,5 @@
 import { ReactNode, useEffect, useState } from "react"
+import { reduceMotion } from "../reducedMotion"
 import {
   ActivityIndicator,
   Animated,
@@ -358,6 +359,8 @@ export const steps = (n: number) => (t: number) => Math.min(1, Math.ceil(t * n) 
 
 /** Animates a value in the theme's motion style: stepped frames (retro), a spring, or a smooth ease. */
 export function motion(theme: Theme, value: Animated.Value, toValue: number, duration = 280) {
+  // Less movement asked by the phone: the change happens at once
+  if (reduceMotion()) return Animated.timing(value, { toValue, duration: 0, useNativeDriver: true })
   if (theme.motion === "spring") return Animated.spring(value, { toValue, useNativeDriver: true, damping: 20, stiffness: 240, mass: 0.9 })
   return Animated.timing(value, {
     toValue,

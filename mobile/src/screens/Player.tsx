@@ -9,6 +9,7 @@ import { LyricLine, Song } from "../data"
 import { hasInterludes, InterludeSong, interludeAt, withInterludes } from "../interludes"
 import { Marquee } from "../components/Marquee"
 import { fitDisplay } from "../components/Sleeve"
+import { useReducedMotion } from "../reducedMotion"
 import { Equalizer } from "../components/Pixel"
 import { Action, ActionBar, Button, Cover, IconButton, PlayButton, Press, ProgressTrack, SkipButton, T, textStyle } from "../components/ui"
 import { lyricsHaveJapanese } from "../online/romaji"
@@ -64,13 +65,14 @@ export default function Player({
   })
 
   const [spin] = useState(() => new Animated.Value(0))
+  const still = useReducedMotion()
   useEffect(() => {
-    if (!playing) return
+    if (!playing || still) return
     spin.setValue(0)
     const loop = Animated.loop(Animated.timing(spin, { toValue: 1, duration: 3000, easing: Easing.linear, useNativeDriver: true }))
     loop.start()
     return () => loop.stop()
-  }, [playing, spin])
+  }, [playing, spin, still])
   const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "360deg"] })
 
   if (!song) {
