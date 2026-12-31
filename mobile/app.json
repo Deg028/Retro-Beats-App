@@ -89,7 +89,7 @@
       [
         "./plugins/withThemeIcons",
         {
-          "defaultId": "pixel"
+          "defaultId": "funda"
         }
       ],
       "expo-image",

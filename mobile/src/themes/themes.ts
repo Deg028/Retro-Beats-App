@@ -33,6 +33,12 @@ export type ThemeColors = {
   lyricsBg: string
   lyricsText: string
   lyricsDim: string
+  /** The sleeve: the block of colour that opens Inicio, like the colour of a compilation's volume */
+  field: string
+  /** A second colour cut diagonally into the corner of the sleeve; omit for a plain block */
+  field2?: string
+  /** Text and the big figure printed on the sleeve */
+  onField: string
 }
 
 export type Theme = {
@@ -62,7 +68,7 @@ export type Theme = {
   dynamic: boolean
   lyricsLined: boolean
   /** Opening animation shown at launch */
-  intro: "coin" | "boot" | "tape" | "morph" | "flicker" | "fade" | "vinyl" | "terminal"
+  intro: "coin" | "boot" | "tape" | "morph" | "flicker" | "fade" | "vinyl" | "terminal" | "sleeve"
   /** How screens and buttons move: stepped frames (retro), springy or smooth easing */
   motion: "stepped" | "spring" | "smooth"
   /** Shown in the now-playing notification */
@@ -95,8 +101,69 @@ const SERIF = "DMSerifDisplay_400Regular"
 const FR = "Fraunces_400Regular"
 const FRS = "Fraunces_600SemiBold"
 const STM = "ShareTechMono_400Regular"
+// Funda: square pixel numbers like a sports jersey, and a pixel gothic that also draws Japanese
+const JERSEY = "Jersey10_400Regular"
+const DOT = "DotGothic16_400Regular"
 
 export const THEMES: Theme[] = [
+  {
+    id: "funda",
+    name: "Funda",
+    category: "retro",
+    tagline: "Rojo y negro de recopilatorio retro, letra pixel y el número de cada pista en grande.",
+    dark: true,
+    // Two colours only, as on a cheap compilation sleeve: a red that owns whole blocks and a black ground; the text is
+    // a warm white so the red never has to carry reading
+    c: {
+      bg: "#0e0909",
+      surface: "#1a1112",
+      surface2: "#2a1a1b",
+      border: "#3b2426",
+      borderInput: "#a8898a",
+      text: "#fff3ee",
+      textMuted: "#c9aeac",
+      accent: "#ff3b30",
+      onAccent: "#140606",
+      highlight: "#ff8f84",
+      warm: "#e8b7b1",
+      danger: "#ff6b5e",
+      tonal: "#1a1112",
+      cover: ["#e3121f", "#0e0909", "#fff3ee"],
+      coverBg: "#2a1a1b",
+      lyricsBg: "#c8101b",
+      lyricsText: "#fff3ee",
+      lyricsDim: "rgba(255,243,238,0.55)",
+      field: "#e3121f",
+      field2: "#0e0909",
+      onField: "#fff3ee",
+    },
+    type: {
+      display: { family: JERSEY, size: 48, line: 46, upper: true },
+      title: { family: DOT, size: 16, line: 22 },
+      body: { family: DOT, size: 15, line: 22 },
+      label: { family: SK, size: 11, line: 14, upper: true, spacing: 1 },
+      caption: { family: DOT, size: 13, line: 18 },
+      number: { family: JERSEY, size: 22, line: 22 },
+    },
+    radius: { sm: 0, md: 0, lg: 0, cover: 0 },
+    border: 0,
+    shadow: "none",
+    shadowColor: "#000000",
+    pixelCorners: false,
+    progress: "blocks",
+    play: "square",
+    background: "solid",
+    cover: "square",
+    signature: "none",
+    actions: "blocks",
+    nav: "blocks",
+    icons: "pixel",
+    dynamic: false,
+    lyricsLined: false,
+    intro: "sleeve",
+    motion: "smooth",
+    emoji: "🟥",
+  },
   {
     id: "arcade",
     name: "Arcade 8-bit",
@@ -124,6 +191,9 @@ export const THEMES: Theme[] = [
       lyricsBg: "#541a2e",
       lyricsText: "#fff1ea",
       lyricsDim: "rgba(255,241,234,0.42)",
+      field: "#d42a3a",
+      field2: "#541a2e",
+      onField: "#fff1ea",
     },
     type: {
       display: { family: PS, size: 16, line: 26, upper: true },
@@ -183,6 +253,8 @@ export const THEMES: Theme[] = [
       lyricsBg: "#151a0e",
       lyricsText: "#d4ec7e",
       lyricsDim: "rgba(212,236,126,0.38)",
+      field: "#c2dc66",
+      onField: "#151a0e",
     },
     type: {
       display: { family: PXB, size: 26, line: 30 },
@@ -236,6 +308,9 @@ export const THEMES: Theme[] = [
       lyricsBg: "#f7efe1",
       lyricsText: "#16130f",
       lyricsDim: "#6b5f50",
+      field: "#ff5a43",
+      field2: "#f2c14e",
+      onField: "#1a0d09",
     },
     type: {
       // A cassette label written with a marker, and the typewriter of its J-card
@@ -290,6 +365,8 @@ export const THEMES: Theme[] = [
       lyricsBg: "#181b21",
       lyricsText: "#f1f2f5",
       lyricsDim: "#8d93a1",
+      field: "#ff9566",
+      onField: "#2a1204",
     },
     type: {
       // A rounded geometric sans; labels use it too, in small capitals, instead of a pixel font
@@ -344,6 +421,9 @@ export const THEMES: Theme[] = [
       lyricsBg: "#16162d",
       lyricsText: "#f3f0ff",
       lyricsDim: "#aeabcf",
+      field: "#ff4f6d",
+      field2: "#ffc94d",
+      onField: "#14040b",
     },
     type: {
       // A wide futuristic display over a techno sans
@@ -398,6 +478,8 @@ export const THEMES: Theme[] = [
       lyricsBg: "#ffffff",
       lyricsText: "#17150f",
       lyricsDim: "#8a8478",
+      field: "#c8231c",
+      onField: "#ffffff",
     },
     type: {
       // The condensed lettering printed on studio gear
@@ -452,6 +534,9 @@ export const THEMES: Theme[] = [
       lyricsBg: "#1c1510",
       lyricsText: "#f2e8d5",
       lyricsDim: "rgba(242,232,213,0.45)",
+      field: "#e4572e",
+      field2: "#e9b44c",
+      onField: "#1c1510",
     },
     type: {
       // The warm serif of a record sleeve
@@ -507,6 +592,8 @@ export const THEMES: Theme[] = [
       lyricsBg: "#101a13",
       lyricsText: "#5bff8a",
       lyricsDim: "rgba(91,255,138,0.4)",
+      field: "#5bff8a",
+      onField: "#0b0f0c",
     },
     type: {
       display: { family: VT, size: 34, line: 36, upper: true },
@@ -562,6 +649,9 @@ export const THEMES: Theme[] = [
       lyricsBg: "#f7a54a",
       lyricsText: "#1c1206",
       lyricsDim: "rgba(28,18,6,0.5)",
+      field: "#ffb238",
+      field2: "#c2408f",
+      onField: "#1c1206",
     },
     type: {
       // The soft, swollen serif of 70s record sleeves over a clean round sans
@@ -594,7 +684,7 @@ export const THEMES: Theme[] = [
   },
 ]
 
-export const DEFAULT_THEME = "pixel"
+export const DEFAULT_THEME = "funda"
 
 export const CATEGORY_LABEL: Record<ThemeCategory, string> = {
   retro: "Retro",
@@ -611,7 +701,8 @@ const TONES = [
 
 export function resolveTheme(theme: Theme, songId: number | null): Theme {
   if (!theme.dynamic || songId === null) return theme
-  return { ...theme, c: { ...theme.c, ...TONES[songId % 3] } }
+  const tone = TONES[songId % 3]
+  return { ...theme, c: { ...theme.c, ...tone, field: tone.accent, onField: tone.onAccent } }
 }
 
 export const getTheme = (id: string) => THEMES.find((t) => t.id === id) ?? THEMES.find((t) => t.id === DEFAULT_THEME)!

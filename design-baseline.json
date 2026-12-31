@@ -1,0 +1,166 @@
+{
+  "tool": "mobile-redesign-app",
+  "version": 1,
+  "date": "2026-12-30",
+  "scope": "Los 9 temas (themes.ts) sobre Inicio, Canción (reproductor), Listas y Temas",
+  "passes": {
+    "static": "tells.md grep checklist over mobile/src and App.tsx, theme tokens, WCAG contrast of every theme",
+    "live": "Expo web preview, headless Edge 412x880, the 9 themes on Inicio, Canción (top and lyrics), Temas and Listas, with sample songs (no covers)"
+  },
+  "dials": {
+    "expression": 9,
+    "motion": 6,
+    "density": 4
+  },
+  "designScore": "B",
+  "slopScore": "A",
+  "categories": {
+    "navigation": "A",
+    "anatomy": "B",
+    "typography": "C+",
+    "color": "B",
+    "surfaces": "C",
+    "states": "A",
+    "motion": "C",
+    "forms": "A",
+    "performance": "A",
+    "copy": "A-"
+  },
+  "findings": [
+    {
+      "id": "FINDING-001",
+      "impact": "high",
+      "category": "surfaces",
+      "summary": "Los 9 temas son la misma maqueta repintada: Inicio, Canción, Listas y Temas tienen la misma composición en todos; solo cambian colores y letras. El tema no cambia cómo se lee la pantalla.",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-002",
+      "impact": "medium",
+      "category": "surfaces",
+      "summary": "Cada canción de Inicio es una tarjeta rellena con esquinas redondas (8 tarjetas por pantalla en todos los temas); también en la cola y en las listas.",
+      "tell": 3,
+      "status": "open"
+    },
+    {
+      "id": "FINDING-003",
+      "impact": "medium",
+      "category": "anatomy",
+      "summary": "La cabecera de Inicio es una cápsula «INICIO / Agregadas» y debajo una tarjeta de cifras «8 canciones · 0 favoritas» con MIX: dos cajas antes de la primera canción.",
+      "tell": 8,
+      "status": "open"
+    },
+    {
+      "id": "FINDING-004",
+      "impact": "high",
+      "category": "typography",
+      "summary": "Etiquetas y números de Arcade a 8 px (Press Start 2P); de 10 px en Bolsillo y Neón. Por debajo del mínimo legible en un teléfono.",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-005",
+      "impact": "medium",
+      "category": "typography",
+      "summary": "Sin maxFontSizeMultiplier en el texto de la barra de pestañas ni en las cápsulas: con la letra del sistema grande, la barra se rompe.",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-006",
+      "impact": "medium",
+      "category": "color",
+      "summary": "Arcade: el carmesí del acento tiene 2,5:1 sobre el fondo y 2:1 sobre las superficies (mínimo 3:1 para controles). Vinilo: naranja a 3:1 sobre el fondo, no sirve como color de texto.",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-007",
+      "impact": "medium",
+      "category": "color",
+      "summary": "Seis de los nueve temas son fondo gris oscuro con un solo acento (Dinámico, Neón, Cinta, Ocaso, Arcade y Terminal). El color no ocupa zonas propias, así que de lejos se parecen entre sí.",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-008",
+      "impact": "medium",
+      "category": "copy",
+      "summary": "Dinámico dice que sus colores siguen a cada carátula, pero resolveTheme elige uno de 3 tonos fijos por el número de la canción (songId % 3).",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-009",
+      "impact": "medium",
+      "category": "surfaces",
+      "summary": "En Temas, las tarjetas de los temas no retro muestran el mismo dibujo rojo y amarillo (Cinta y Dinámico son idénticas): la vista previa no deja ver el tema.",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-010",
+      "impact": "high",
+      "category": "motion",
+      "summary": "Marquee (títulos que se deslizan) anima en el hilo de JS: useNativeDriver false con un listener que hace scrollTo en cada cuadro.",
+      "tell": 36,
+      "status": "open"
+    },
+    {
+      "id": "FINDING-011",
+      "impact": "high",
+      "category": "motion",
+      "summary": "No se respeta «reducir movimiento» del sistema: aperturas, marquesina, bobinas y disco giran siempre.",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-012",
+      "impact": "medium",
+      "category": "anatomy",
+      "summary": "Reproductor: la fila de acciones (Letra, Cola y 3 iconos) y la tarjeta de letra quedan bajo el pliegue; los ±10 s compiten con el tiempo y la barra.",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-013",
+      "impact": "polish",
+      "category": "copy",
+      "summary": "Las descripciones de Temas usan jerga de diseño («scanlines», «bloques planos», «cápsulas redondas»).",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-014",
+      "impact": "polish",
+      "category": "copy",
+      "summary": "Recap usa «—» como marcador cuando no hay canción.",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-015",
+      "impact": "polish",
+      "category": "surfaces",
+      "summary": "Sin carátula, cada fila lleva un cuadrado teñido con una nota (en el teléfono, 253 de 255 canciones tienen carátula, así que se ve poco).",
+      "tell": 4,
+      "status": "open"
+    }
+  ],
+  "dismissed": [
+    {
+      "grep": "A–Z en Home.tsx",
+      "reason": "es el nombre de un rango alfabético, no una raya de redacción"
+    },
+    {
+      "grep": "ScrollView con .map() en 9 archivos",
+      "reason": "mapas acotados (acciones, chips, tarjetas de tema, filas de resumen); las listas de canciones usan FlatList"
+    },
+    {
+      "grep": "hex en componentes",
+      "reason": "GameBoy, Pixel, Intro y Rewind dibujan arte con colores propios; ui.tsx: negro de sombras"
+    },
+    {
+      "grep": "Alert.alert x2",
+      "reason": "confirmaciones destructivas (quitar y borrar canción)"
+    }
+  ],
+  "nav": "Sin cambios propuestos: 4 pestañas (Inicio, Canción, Listas, Temas), menú lateral para secciones, reproductor como capa deslizante. Orden, nombres y gestos aprendidos se conservan.",
+  "unverified": [
+    "teléfono real (la depuración inalámbrica está desconectada)",
+    "letra del sistema a 1,3x",
+    "carátulas reales (la vista web usa canciones de muestra sin carátula)",
+    "aperturas de cada tema"
+  ],
+  "scoreNote": "Media 3,2 (B+), limitada a B mientras haya hallazgos altos abiertos. Slop: solo hallazgos 002, 003 y 010 corresponden a tells, media 3,8."
+}

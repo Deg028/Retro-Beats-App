@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useState } from "react"
 import { Animated, Easing, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native"
 import { GameBoy, LCD_COLORS } from "./GameBoy"
+import { SleeveCut } from "./Sleeve"
 import { Equalizer } from "./Pixel"
 import { Icon, PixelCorners, steps } from "./ui"
 import { useTheme } from "../themes/ThemeContext"
@@ -17,6 +18,7 @@ const SPEC: Record<Theme["intro"], { duration: number; frames?: number }> = {
   fade: { duration: 1700 },
   vinyl: { duration: 2500 },
   terminal: { duration: 2600, frames: 52 },
+  sleeve: { duration: 2300 },
 }
 
 type V = Animated.Value
@@ -52,7 +54,7 @@ export default function Intro({ onDone }: { onDone: () => void }) {
     return () => anim.stop()
   }, [t, duration, frames])
 
-  const Body = { coin: Coin, boot: Boot, tape: Tape, morph: Morph, flicker: Flicker, fade: Fade, vinyl: Vinyl, terminal: Terminal }[theme.intro]
+  const Body = { coin: Coin, boot: Boot, tape: Tape, morph: Morph, flicker: Flicker, fade: Fade, vinyl: Vinyl, terminal: Terminal, sleeve: Sleeve }[theme.intro]
   return (
     <Pressable style={[styles.root, { backgroundColor: theme.c.bg }]} onPress={onDone} accessibilityLabel="Saltar introducción">
       <Body t={t} theme={theme} />
@@ -275,6 +277,39 @@ function Terminal({ t, theme }: BodyProps) {
       <View style={[styles.loadBox, { borderColor: theme.c.accent, width: "100%", height: 20 }]}>
         {Array.from({ length: 16 }, (_, i) => (
           <Animated.View key={i} style={{ flex: 1, backgroundColor: theme.c.accent, opacity: seg(t, 0.62 + i * 0.022, 0.621 + i * 0.022) }} />
+        ))}
+      </View>
+    </View>
+  )
+}
+
+/**
+ * Funda: the red block of a compilation sleeve slides across the black screen, its black corner cuts in, the title is
+ * printed on it and the first track numbers of the list come in under it, one by one.
+ */
+function Sleeve({ t, theme }: BodyProps) {
+  const { width, height } = useWindowDimensions()
+  const block = Math.round(height * 0.56)
+  const big = { fontFamily: theme.type.display.family, fontSize: 104, lineHeight: 92 }
+  const ease = (a: number, b: number, from: number, to: number) =>
+    t.interpolate({ inputRange: [a, a + (b - a) * 0.35, b], outputRange: [from, from + (to - from) * 0.8, to], extrapolate: "clamp" })
+  return (
+    <View style={{ flex: 1 }}>
+      <Animated.View style={{ height: block, backgroundColor: theme.c.field, overflow: "hidden", transform: [{ translateX: ease(0, 0.32, -width, 0) }] }}>
+        <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ translateX: ease(0.22, 0.48, width, 0) }] }]}>
+          <SleeveCut color={theme.c.field2 ?? theme.c.bg} />
+        </Animated.View>
+        <View style={{ position: "absolute", left: 24, bottom: 28 }}>
+          <Animated.Text style={[big, { color: theme.c.onField, opacity: seg(t, 0.34, 0.4), transform: [{ translateY: ease(0.34, 0.56, 40, 0) }] }]}>RETRO</Animated.Text>
+          <Animated.Text style={[big, { color: theme.c.bg, opacity: seg(t, 0.44, 0.5), transform: [{ translateY: ease(0.44, 0.66, 40, 0) }] }]}>BEATS</Animated.Text>
+        </View>
+      </Animated.View>
+      <View style={{ paddingHorizontal: 24, paddingTop: 28, gap: 14 }}>
+        {[0.62, 0.7, 0.78].map((at, i) => (
+          <Animated.View key={at} style={{ flexDirection: "row", alignItems: "center", gap: 16, opacity: seg(t, at, at + 0.05), transform: [{ translateX: ease(at, at + 0.12, 24, 0) }] }}>
+            <Text style={{ fontFamily: theme.type.number.family, fontSize: 26, lineHeight: 26, color: i === 0 ? theme.c.accent : theme.c.textMuted }}>{`0${i + 1}`}</Text>
+            <View style={{ height: 10, width: [168, 128, 148][i], backgroundColor: i === 0 ? theme.c.text : theme.c.surface2 }} />
+          </Animated.View>
         ))}
       </View>
     </View>

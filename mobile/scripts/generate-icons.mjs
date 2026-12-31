@@ -6,7 +6,7 @@ import { Buffer } from "node:buffer"
 import { mkdirSync, writeFileSync } from "node:fs"
 import { crc32, deflateSync } from "node:zlib"
 
-const DEFAULT = "pixel"
+const DEFAULT = "funda"
 const SIZE = 1024
 const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]
 
@@ -48,6 +48,36 @@ const scan = (a, b, n = 48) => (_x, y) => (Math.floor(y * n) % 2 ? hex(b) : hex(
 const flat = (col) => () => hex(col)
 
 const THEMES = {
+  // Funda: a red compilation sleeve with its black corner cut in and the first track number printed in white
+  funda: {
+    bg: flat("#0e0909"),
+    layers: [
+      { a: rect(0.2, 0.2, 0.8, 0.8), c: hex("#e3121f") },
+      { a: tri(0.6, 0.2, 0.8, 0.2, 0.8, 0.8), c: hex("#0e0909") },
+      { a: tri(0.6, 0.2, 0.8, 0.8, 0.7, 0.8), c: hex("#0e0909") },
+      ...pixels(
+        [
+          "................",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................",
+          "..WWW...W.......",
+          "..W.W..WW.......",
+          "..W.W...W.......",
+          "..W.W...W.......",
+          "..WWW..WWW......",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................",
+        ],
+        { W: "#fff3ee" },
+      ),
+    ],
+  },
   // The original equalizer: red, coral and yellow bars on a scanlined navy field
   arcade: {
     // Night blue, crimson and peach, as the theme since 2026-11-22
