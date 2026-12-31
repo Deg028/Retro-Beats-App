@@ -168,7 +168,7 @@ export const THEMES: Theme[] = [
     id: "arcade",
     name: "Arcade 8-bit",
     category: "retro",
-    tagline: "El Retro Beats original, modernizado: azul noche, rojo carmesí y durazno, con pixeles y esquinas escalonadas.",
+    tagline: "Sala de máquinas de noche: azul oscuro, rojo y durazno, con esquinas de pixel.",
     dark: true,
     // Palette from the person's reference (#161E2F, #242F49, #384358, #FFA586, #B51A2B, #541A2E): night blues for the
     // screens, crimson for what is active, peach for highlights and wine for the lyrics card
@@ -231,7 +231,7 @@ export const THEMES: Theme[] = [
     id: "bolsillo",
     name: "Bolsillo LCD",
     category: "retro",
-    tagline: "Consola portátil en diseño plano: verde lima, tarjetas negras y cápsulas redondas, con la matriz de puntos de siempre.",
+    tagline: "La consola de bolsillo en verde lima, con su pantalla de puntos.",
     dark: false,
     // Flat and modern, after a lime-and-black UI kit: a pale lime screen, lime and near-black cards, black pills
     // with lime text. The pixel type, the dot matrix and the handheld cover keep it a pocket console.
@@ -289,7 +289,7 @@ export const THEMES: Theme[] = [
     id: "cinta",
     name: "Cinta",
     category: "combinado",
-    tagline: "Etiqueta de cassette moderna: crema, bloques planos y bobinas que giran.",
+    tagline: "Una cinta de cassette: crema, rojo y bobinas que giran mientras suena.",
     dark: true,
     c: {
       bg: "#16130f",
@@ -346,7 +346,7 @@ export const THEMES: Theme[] = [
     id: "pixel",
     name: "Dinámico",
     category: "combinado",
-    tagline: "Sobrio y moderno; los colores siguen a cada carátula.",
+    tagline: "Sobrio y oscuro; los colores salen de la carátula de cada canción.",
     dark: true,
     c: {
       bg: "#0f1115",
@@ -402,7 +402,7 @@ export const THEMES: Theme[] = [
     id: "neon",
     name: "Neón",
     category: "moderno",
-    tagline: "Synthwave refinado: índigo profundo, brillo suave y scanlines en la portada.",
+    tagline: "Noche de neón: azul muy oscuro, rosa y ámbar que brillan.",
     dark: true,
     c: {
       bg: "#0b0b1a",
@@ -459,7 +459,7 @@ export const THEMES: Theme[] = [
     id: "estudio",
     name: "Estudio",
     category: "moderno",
-    tagline: "Claro y limpio, con el rojo de Retro Beats como único acento.",
+    tagline: "Claro y limpio, con el rojo de Retro Beats como único color.",
     dark: false,
     c: {
       bg: "#f7f5f0",
@@ -515,7 +515,7 @@ export const THEMES: Theme[] = [
     id: "vinilo",
     name: "Vinilo",
     category: "combinado",
-    tagline: "Tienda de discos de los 70 con interfaz moderna: crema, naranja y un disco que gira.",
+    tagline: "Tienda de discos de los 70: crema, naranja y un disco que gira.",
     dark: false,
     c: {
       bg: "#f2e8d5",
@@ -573,7 +573,7 @@ export const THEMES: Theme[] = [
     id: "terminal",
     name: "Terminal Pro",
     category: "combinado",
-    tagline: "Consola de fósforo verde con alma de editor moderno: texto monoespaciado y barras de bloques.",
+    tagline: "Pantalla verde de computadora antigua, con letra de máquina.",
     dark: true,
     c: {
       bg: "#0b0f0c",
@@ -630,7 +630,7 @@ export const THEMES: Theme[] = [
     id: "ocaso",
     name: "Ocaso",
     category: "combinado",
-    tagline: "Atardecer de radio FM de los 70: cielo magenta y ámbar, letra de portada de disco y cápsulas redondas.",
+    tagline: "Atardecer de radio FM: cielo magenta y ámbar.",
     dark: true,
     c: {
       bg: "#0e0c12",

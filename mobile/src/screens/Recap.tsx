@@ -129,7 +129,7 @@ export default function Recap({ listening, player, initial, celebrate }: { liste
             </T>
           </Surface>
 
-          {highlight("Canción más escuchada", summary.songs[0], "—", summary.songs[0]?.detail)}
+          {highlight("Canción más escuchada", summary.songs[0], "Todavía ninguna", summary.songs[0]?.detail)}
           {highlight("Artista más escuchado", summary.artists[0], "Sin artista conocido")}
           {highlight("Álbum más escuchado", summary.albums[0], "Sin álbum conocido", summary.albums[0]?.detail)}
           {!summary.albums.length && (
