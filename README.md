@@ -3,10 +3,10 @@
 Reproductor de música para Android hecho con Expo (React Native). Toca la música guardada en el teléfono y le pone temas visuales retro y modernos, letras sincronizadas (con romaji para las canciones japonesas), carátulas, listas y un resumen de escucha.
 
 - La app está en [`mobile/`](mobile/).
-- Los APK están en [`apk/`](apk/); el último es `RetroBeats-0.2.8-alpha.apk`.
+- Los APK están en [`apk/`](apk/); el último es `RetroBeats-0.2.9-alpha.apk` (31 de diciembre de 2026).
 - El detalle completo de cada cambio y de cada prueba está en [AGENTS.md](AGENTS.md). Este archivo es el resumen para retomar el trabajo en otra sesión.
 
-**Última actualización de este resumen: 22 de diciembre de 2026.**
+**Última actualización de este resumen: 31 de diciembre de 2026.**
 
 ## Cómo retomar
 
@@ -19,12 +19,39 @@ Reproductor de música para Android hecho con Expo (React Native). Toca la músi
 
 ## Estado de la versión
 
-- Versión: **0.2.9-alpha** en el código (`versionCode` 11), todavía sin APK. El último APK es 0.2.8.
-- EAS volvió el 1 de diciembre: el plan gratuito da 30 compilaciones de Android al mes y en diciembre se usó 1.
+- Versión: **0.2.9-alpha** (`versionCode` 11). **APK del 31 de diciembre (EAS 3d6c1d5a)** en `apk/RetroBeats-0.2.9-alpha.apk`, con el rediseño de temas: **sin instalar ni probar en el teléfono** (ver «Por probar en el teléfono» abajo).
+- Para compilar se usa `CI=1 EAS_NO_VCS=1 EAS_SKIP_AUTO_FINGERPRINT=1 npx eas-cli build --platform android --profile preview --non-interactive --no-wait --json` desde `mobile/`: con `EAS_NO_VCS=1` y el `.easignore` de la raíz solo se sube `mobile/`, sin los APKs viejos (más de 1 GB).
 - El flujo de GitHub Actions (`.github/workflows/apk.yml`) está en pausa: el secreto `EXPO_TOKEN` llega vacío.
 - **APK del 20 de diciembre (EAS 5f29cd4c)** con todo lo de abajo, instalado y probado en el teléfono: pesa 49 MB (antes 102), abre sin errores, se vieron la barra, Temas, «Canciones quitadas», «Servicios lentos», la búsqueda, y las aperturas y reproductores de Bolsillo y Arcade. Falla menor vista: unas rayitas finas a los lados de la muesca.
 
-## Después del APK del 20 de diciembre (sin compilar)
+## Rediseño de temas (30 y 31 de diciembre de 2026, en el APK del 31)
+
+Hecho con las skills mobile-redesign-app, mobile-taste e impeccable. Revisado con TypeScript, eslint, `npm test` (27 + 10) y la versión web; el diseño completo está en [DESIGN.md](DESIGN.md).
+
+- **Tema Funda** (el principal y el de las instalaciones nuevas): rojo y negro, letras pixel (Jersey 10 y DotGothic16, que también tiene japonés), apertura propia e icono propio.
+- **Inicio como funda de recopilatorio** en todos los temas: un bloque del color del tema con el nombre de la sección, el número de canciones en grande y el botón Mix.
+- **Listas sin números:** cada fila lleva carátula, título, artista y duración; la canción que suena lleva el ecualizador.
+- **Reproductor compacto:** la carátula se ajusta para que los controles, los botones y la letra se vean sin desplazar. El número de pista grande se queda («Agregadas · pista N de M»).
+- **7 temas:** Funda, Arcade, Bolsillo, Cinta, Dinámico, Vinilo y Ocaso. Se quitaron Estudio, Terminal Pro y Neón.
+- **Dinámico** toma los colores de la carátula real (ya visto en el teléfono con el APK del 30).
+- Contraste y tamaños de letra revisados en todos los temas, y la opción del teléfono «Quitar animaciones» se respeta.
+
+## Por probar en el teléfono (APK del 31 de diciembre)
+
+Instalar con `adb install -r apk/RetroBeats-0.2.9-alpha.apk` (se conservan los datos) y revisar:
+
+1. **Listas:** Inicio y las listas de reproducción sin números; la canción que suena muestra el ecualizador.
+2. **Temas:** salen 7 tarjetas (01 a 07); probar cada tema en Inicio, el reproductor y Temas.
+3. **Reproductor compacto:** controles, botones y tarjeta de letra visibles sin desplazar, en los 7 temas.
+4. **Número de pista:** tocar la fila 3 de Agregadas debe decir «pista 3 de …»; el modo aleatorio se queda como estaba; un número de tres cifras no aprieta el título.
+5. **Arcade:** funda durazno con esquina carmesí y cifras grandes sin encimarse.
+6. **Ocaso:** la apertura dice «OCASO».
+7. **Funda:** su icono en el lanzador.
+8. **Accesibilidad:** letra del sistema a 1,3x (que nada se corte) y «Quitar animaciones» (aperturas, títulos y disco quietos).
+9. **Pendientes de antes:** la letra guardada de «Unmotivated Song», las vibraciones, la barra con un dedo real, el icono de Ocaso, arrastrar para ordenar y la cola en el APK, el corazón de la notificación, «Pegar del portapapeles», los tiempos aproximados de letra.
+10. Al terminar, volver a poner el tema **Dinámico** (en el teléfono quedó Funda) y anotar en AGENTS.md qué se probó.
+
+## Después del APK del 20 de diciembre (en el APK del 31)
 
 - **Ordenar canciones arrastrando:** mantén una canción y muévela arriba o abajo, en Inicio › Agregadas y dentro de una lista. La lista se desplaza sola en los bordes. La imagen de una lista es la carátula de su primera canción. Probado en la versión web, no en el teléfono.
 - **Muesca de la barra** sin las rayitas a los lados. Visto en la versión web.
@@ -127,20 +154,11 @@ Vistas en Expo Go en el teléfono, salvo donde se indica.
 
 ## Lo que falta
 
-### Al volver EAS (1 de diciembre)
-
-1. Compilar el APK con todo lo de arriba, instalarlo con `adb install -r` y probar en el teléfono:
-   - la letra guardada de «Unmotivated Song»;
-   - las vibraciones;
-   - la barra con el dedo;
-   - la apertura y el icono de Ocaso;
-   - la apertura de Bolsillo (el logo en una sola línea todavía no se vio);
-   - el reproductor, la tarjeta de letras y la apertura de Arcade con los colores nuevos.
-2. Guardar el APK en `apk/` y anotar en AGENTS.md qué se probó.
+La lista de pruebas del APK nuevo está arriba, en «Por probar en el teléfono».
 
 ### Por revisar en pantalla
 
-- Los temas Cinta, Neón, Estudio, Vinilo y Terminal con la barra nueva.
+- Los temas Cinta y Vinilo con la barra nueva.
 - Las pantallas Listas y Resumen de Bolsillo. La tarjeta de Bolsillo en Temas ya se vio en la versión web.
 - Ya resuelto en código, falta verlo en el teléfono:
   - las tarjetas de Temas sin contorno;
