@@ -489,7 +489,7 @@ function Main() {
   }, [store.hydrated, store.enabled, info.snaptubeKnown, player.library.length])
   return (
     <ArtProvider value={store.meta}>
-      <ThemeProvider songId={player.currentId}>
+      <ThemeProvider songId={player.currentId} cover={player.currentId !== null ? store.meta[player.currentId]?.cover : undefined}>
         <Shell player={player} lib={lib} info={info} playlists={playlists} listening={listening} />
       </ThemeProvider>
     </ArtProvider>

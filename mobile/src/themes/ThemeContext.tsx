@@ -1,5 +1,6 @@
 import { createContext, ReactNode, useContext, useEffect, useState } from "react"
 import AsyncStorage from "@react-native-async-storage/async-storage"
+import { useCoverTone } from "../useCoverTone"
 import { DEFAULT_THEME, getTheme, resolveTheme, Theme } from "./themes"
 
 export const THEME_KEY = "retro-beats:theme"
@@ -11,7 +12,8 @@ type ThemeState = { theme: Theme; themeId: string; setThemeId: (id: string) => v
 
 const ThemeCtx = createContext<ThemeState | null>(null)
 
-export function ThemeProvider({ songId, children }: { songId: number | null; children: ReactNode }) {
+/** `cover` is the open song's saved cover: a theme that follows covers takes its colours from it. */
+export function ThemeProvider({ songId, cover, children }: { songId: number | null; cover?: string; children: ReactNode }) {
   const [themeId, setId] = useState(DEFAULT_THEME)
   const [ready, setReady] = useState(false)
 
@@ -30,7 +32,9 @@ export function ThemeProvider({ songId, children }: { songId: number | null; chi
     AsyncStorage.setItem(THEME_KEY, id).catch(() => {})
   }
 
-  const theme = resolveTheme(getTheme(themeId), songId)
+  const base = getTheme(themeId)
+  const tone = useCoverTone(cover, base.dynamic, base.c.bg)
+  const theme = resolveTheme(base, songId, tone)
   return <ThemeCtx.Provider value={{ theme, themeId, setThemeId, ready }}>{children}</ThemeCtx.Provider>
 }
 

@@ -1,3 +1,5 @@
+import { Tone } from "../color"
+
 export type ThemeCategory = "retro" | "moderno" | "combinado"
 export type TextRole = "display" | "title" | "body" | "label" | "caption" | "number"
 
@@ -702,10 +704,14 @@ const TONES = [
   { accent: "#f2c14e", onAccent: "#3f2e00", tonal: "#29220f", lyricsBg: "#5b4300", lyricsText: "#ffdf9e", lyricsDim: "#e9cd86" },
 ]
 
-export function resolveTheme(theme: Theme, songId: number | null): Theme {
+/**
+ * The theme for the open song: a theme that follows covers takes `tone` (read from the song's cover); without one
+ * (no saved cover, Expo Go, the cover still being read) it falls back to one of three fixed tones by the song's id.
+ */
+export function resolveTheme(theme: Theme, songId: number | null, tone?: Tone | null): Theme {
   if (!theme.dynamic || songId === null) return theme
-  const tone = TONES[songId % 3]
-  return { ...theme, c: { ...theme.c, ...tone, field: tone.accent, onField: tone.onAccent } }
+  const t = tone ?? TONES[songId % 3]
+  return { ...theme, c: { ...theme.c, ...t, field: t.accent, onField: t.onAccent } }
 }
 
 export const getTheme = (id: string) => THEMES.find((t) => t.id === id) ?? THEMES.find((t) => t.id === DEFAULT_THEME)!

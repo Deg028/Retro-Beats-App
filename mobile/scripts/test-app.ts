@@ -3,6 +3,7 @@
  * queue), searching, and the artist names read from tags. Run with `npm run test:app`; `npm test` runs these and the
  * lyric tests, and EAS runs `npm test` before a build, so a change that breaks them stops the build.
  */
+import { contrast, mix, saturation, toneFromPalette } from "../src/color"
 import { cleanArtist, parseName } from "../src/library/names"
 import { arrangeOrder, nextUp, orderAfterMove } from "../src/queue"
 import { arrangeByOrder, moved, reorderedIds, rowAt, slotFor } from "../src/reorder"
@@ -102,6 +103,22 @@ test("nombres de archivo: «Artista - Título» y el resto como título", () => 
   same([top.artist, top.title], ["Ken Blast", "The Top"])
   const cover = parseName("Initial D - Deja Vu (Epic Orchestral Cover).mp3")
   same(cover.title.includes("Deja Vu"), true)
+})
+
+test("Dinámico: los tonos salen de la carátula y siempre se leen", () => {
+  const bg = "#0f1115"
+  same(mix("#000000", "#ffffff", 0.5), "#808080")
+  same(Math.round(contrast("#000000", "#ffffff")), 21)
+  same(saturation("#808080"), 0)
+  // A blue cover gives a blue accent that reads on the dark ground, and a lyrics card whose words read at 7:1
+  const blue = toneFromPalette(["#1e3a8a", "#2563eb", "#93c5fd"], bg)!
+  same(contrast(blue.accent, bg) >= 4.5, true)
+  same(contrast(blue.onAccent, blue.accent) >= 4.5, true)
+  same(contrast(blue.lyricsText, blue.lyricsBg) >= 7, true)
+  const [r, , b] = [parseInt(blue.accent.slice(1, 3), 16), 0, parseInt(blue.accent.slice(5, 7), 16)]
+  same(b > r, true)
+  // A grey cover gives nothing: the theme keeps its own tones
+  same(toneFromPalette(["#777777", "#333333", undefined], bg), null)
 })
 
 console.log(`${passed} pruebas de la app correctas`)
