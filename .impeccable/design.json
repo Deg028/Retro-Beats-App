@@ -157,7 +157,7 @@
     "keyCharacteristics": [
       "Colour owns whole regions (the sleeve, the lyrics card), never only an accent dot.",
       "Figures in the theme's display face: the song count on the sleeve, the track number in the player, the volume number on each theme card.",
-      "Lists are tracklists: fixed columns, hairlines, no cards."
+      "Lists are tracklists without numbers: fixed columns, hairlines, no cards."
     ],
     "rules": [
       {
@@ -189,6 +189,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "e65e3d70d83f7ca29d151e82aed730ba6aa9688e2b8ca5c8f2b7365dba0d7fab"
+    "digest": "8b7401ebd3acdf5897996d42f5a4a5309542c22a4e91ce37ad93f32c6ea2f9c6"
   }
 }

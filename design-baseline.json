@@ -16,7 +16,7 @@
   "slopScore": "A",
   "categories": {
     "navigation": "A",
-    "anatomy": "A-",
+    "anatomy": "A",
     "typography": "A",
     "color": "A-",
     "surfaces": "A",
@@ -114,8 +114,8 @@
       "impact": "medium",
       "category": "anatomy",
       "summary": "Reproductor: la fila de acciones (Letra, Cola y 3 iconos) y la tarjeta de letra quedan bajo el pliegue; los ±10 s compiten con el tiempo y la barra.",
-      "status": "open",
-      "note": "Sin la etiqueta y con el número de pista; la fila de acciones y la letra siguen bajo el pliegue."
+      "status": "fixed",
+      "note": "La imagen toma el alto que queda; en la vista web de los 7 temas se ven controles, acciones y la tarjeta de letra sin desplazar."
     },
     {
       "id": "FINDING-013",
@@ -168,7 +168,7 @@
     "«Quitar animaciones» del teléfono",
     "icono de Funda en el lanzador"
   ],
-  "scoreNote": "Media 3,9 sobre la vista web (los 10 temas en Inicio, Canción, Temas y Listas). Sin hallazgos altos abiertos. Antes: B (3,2 limitada) y A de slop.",
+  "scoreNote": "Media 3,95 sobre la vista web de los 7 temas (Estudio, Terminal Pro y Neón eliminados el 2026-12-30). Antes: B (3,2 limitada) y A de slop.",
   "previous": {
     "designScore": "B",
     "slopScore": "A",

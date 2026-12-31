@@ -72,12 +72,12 @@ components:
 
 ## Overview
 
-**North star: the compilation sleeve.** Every theme is one volume of a compilation CD: a block of its colour opens the library with the number of songs printed huge, and the songs are a numbered tracklist. The shell (Inicio, Canción, Listas, Temas) is the same for all ten themes; each theme lends its palette, letters, shapes, opening and one signature (reels, disc, console, scan lines). The tokens above are those of **Funda**, the main theme (red and black, pixel letters); the other nine live as token sets in `mobile/src/themes/themes.ts`, each with its own `field`, `field2` and `onField`.
+**North star: the compilation sleeve.** Every theme is one volume of a compilation CD: a block of its colour opens the library with the number of songs printed huge, and the songs are a numbered tracklist. The shell (Inicio, Canción, Listas, Temas) is the same for all seven themes; each theme lends its palette, letters, shapes, opening and one signature (reels, disc, console). The tokens above are those of **Funda**, the main theme (red and black, pixel letters); the other six live as token sets in `mobile/src/themes/themes.ts`, each with its own `field`, `field2` and `onField`.
 
 Key characteristics:
 - Colour owns whole regions (the sleeve, the lyrics card), never only an accent dot.
 - Figures in the theme's display face: the song count on the sleeve, the track number in the player, the volume number on each theme card.
-- Lists are tracklists: fixed columns, hairlines, no cards.
+- Lists are tracklists without numbers: fixed columns, hairlines, no cards.
 
 ## Colors
 
@@ -108,7 +108,7 @@ Display and figures: **Jersey 10** (square pixel numbers, like a sports jersey).
 
 ## Layout
 
-16 dp side gutter. The sleeve is 232 dp tall and full width; tracklist rows are 64 dp with a hairline under them. Columns, left to right: number (30 dp), cover (44 dp), title and artist, time (36 dp, tabular figures), heart. The same columns in Inicio and inside a playlist.
+16 dp side gutter. The sleeve is 232 dp tall and full width; tracklist rows are 64 dp with a hairline under them. Columns, left to right: cover (48 dp), title and artist, time (36 dp, tabular figures; the equalizer on the playing song), heart. No track numbers in lists (the owner's choice, 2026-12-30); the number lives only in the player. The same columns in Inicio and inside a playlist.
 
 ## Elevation & Depth
 
@@ -121,9 +121,9 @@ Funda: square corners everywhere (`rounded.none`). Other themes keep their radii
 ## Components
 
 - **Sleeve** (`components/Sleeve.tsx`, `SleeveHeader`): menu and search on top, the count as a huge figure on the right, section name and a line of figures bottom left, Mix bottom right; folds to a search box while searching.
-- **Track row** (`screens/Home.tsx`, `SongRow`): the playing row swaps its number for the equalizer and turns its title to the accent.
-- **Track number** (`screens/Player.tsx`): the open song's place in the queue, printed beside its title in the display face.
-- **Theme card** (`screens/Themes.tsx`): a small sleeve with the theme's volume number (01 to 10), its name in its own letters and three tracks.
+- **Track row** (`screens/Home.tsx`, `SongRow`): the playing row swaps its time for the equalizer and turns its title to the accent.
+- **Track number** (`screens/Player.tsx`): the open song's place in the queue (the list as shown in Inicio), printed beside its title in the display face. The picture above it takes only the height left so the controls, actions and the first lyric lines show without scrolling.
+- **Theme card** (`screens/Themes.tsx`): a small sleeve with the theme's volume number (01 to 07), its name in its own letters and three tracks.
 
 ## Do's and Don'ts
 

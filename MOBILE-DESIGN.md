@@ -12,7 +12,7 @@ posture: unified-brand (the theme decides the look, not the OS)
 
 - `DESIGN_EXPRESSION: 9`: themes are the product; custom tab bar, custom player, custom openings. Chrome is earned: the tab bar keeps labels, 48 dp targets, press feedback and system Back.
 - `MOTION_INTENSITY: 6`: openings, sliding tab marker, spring tab changes, drag to reorder; all on the native driver; «Quitar animaciones» cuts them (src/reducedMotion.ts).
-- `VISUAL_DENSITY: 4`: 64 dp tracklist rows, one sleeve per screen.
+- `VISUAL_DENSITY: 4`: 64 dp tracklist rows without numbers, one sleeve per screen; the player fits without scrolling.
 
 ## Signature element
 
@@ -20,7 +20,7 @@ The sleeve: a block of the theme's colour with the song count printed huge, and 
 
 ## Token locations
 
-- Theme token sets: `mobile/src/themes/themes.ts` (`c.field`, `c.field2`, `c.onField` added 2026-12-30; Funda is the default theme).
+- Theme token sets: `mobile/src/themes/themes.ts` (`c.field`, `c.field2`, `c.onField` added 2026-12-30; Funda is the default theme; 7 themes since Estudio, Terminal Pro and Neón were removed on 2026-12-30).
 - Text roles and size caps: `mobile/src/components/ui.tsx` (`textStyle`, `cappedSize`).
 - Sleeve and figure fitting: `mobile/src/components/Sleeve.tsx` (`SleeveHeader`, `SleeveCut`, `fitDisplay`).
 - Colours from covers (Dinámico): `mobile/src/color.ts`, `mobile/src/useCoverTone.ts`.
