@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { FlatList, StyleSheet, Text, View, ScrollView } from "react-native"
-import { fitDisplay, SleeveCut } from "../components/Sleeve"
+import { figureSpacing, fitDisplay, SleeveCut } from "../components/Sleeve"
 import { tick } from "../haptics"
 import { cappedSize, Chip, Icon, Press, T, textStyle } from "../components/ui"
 import { useThemeControl } from "../themes/ThemeContext"
@@ -68,7 +68,7 @@ function ThemeCard({ t, selected, onPress }: { t: Theme; selected: boolean; onPr
       {/* A small Inicio of that theme: its sleeve with the volume number and name, and the first tracks */}
       <View style={[styles.sleeve, { backgroundColor: t.c.field }]}>
         {t.c.field2 && <SleeveCut color={t.c.field2} />}
-        <Text style={[textStyle(t, "display"), styles.volume, { color: t.c.onField, fontSize: fitDisplay(t, volume, 70, 54), lineHeight: fitDisplay(t, volume, 70, 54) }]}>{volume}</Text>
+        <Text style={[textStyle(t, "display"), styles.volume, { letterSpacing: figureSpacing(t) / 2, color: t.c.onField, fontSize: fitDisplay(t, volume, 70, 54), lineHeight: fitDisplay(t, volume, 70, 54) }]}>{volume}</Text>
         <Text numberOfLines={1} style={[textStyle(t, "display"), { color: t.c.onField, fontSize: fitDisplay(t, t.name, 120, 22), lineHeight: fitDisplay(t, t.name, 120, 22) * 1.2 }]}>
           {t.name}
         </Text>
@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
   filters: { flexDirection: "row", gap: 8, paddingRight: 8 },
   card: { flex: 1, borderRadius: 18, overflow: "hidden" },
   sleeve: { height: 104, justifyContent: "flex-end", padding: 10, overflow: "hidden" },
-  volume: { position: "absolute", right: 8, top: 6, letterSpacing: -1, textTransform: "none" },
+  volume: { position: "absolute", right: 8, top: 6, textTransform: "none" },
   tracks: { paddingHorizontal: 10, paddingVertical: 6 },
   track: { flexDirection: "row", alignItems: "center", gap: 8, height: 26, borderBottomWidth: StyleSheet.hairlineWidth },
   meta: { flexDirection: "row", alignItems: "center", paddingHorizontal: 12, minHeight: 40 },

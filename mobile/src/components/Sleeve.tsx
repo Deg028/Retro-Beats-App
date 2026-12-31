@@ -33,6 +33,11 @@ export function fitDisplay(theme: Theme, text: string, room: number, max: number
   return Math.floor(Math.min(max, room / Math.max(1, text.length * k)))
 }
 
+/** Letter spacing for a big figure: tightened, except in monospaced pixel faces whose squares would overlap. */
+export function figureSpacing(theme: Theme) {
+  return (DIGIT[theme.type.display.family ?? ""] ?? 0.6) >= 0.9 ? 0 : -2
+}
+
 /** Colours of a button printed on the sleeve: the ground's colour on dark themes, the sleeve's ink on light ones. */
 export function sleeveButton(theme: Theme) {
   // When the sleeve's corner is the ground's own colour (Funda), a dark button would vanish into it
@@ -92,7 +97,7 @@ export function SleeveHeader({
             color={ink}
             numberOfLines={1}
             accessible={false}
-            style={[styles.figure, { fontSize: fitDisplay(theme, figure, width * 0.6, 140), lineHeight: fitDisplay(theme, figure, width * 0.6, 140) * 0.92 }]}
+            style={[styles.figure, { letterSpacing: figureSpacing(theme), fontSize: fitDisplay(theme, figure, width * 0.6, 140), lineHeight: fitDisplay(theme, figure, width * 0.6, 140) * 0.92 }]}
           >
             {figure}
           </T>
@@ -128,7 +133,7 @@ const styles = StyleSheet.create({
   sleeve: { overflow: "hidden", marginBottom: 8 },
   top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 4, paddingTop: 4 },
   topRight: { flexDirection: "row", alignItems: "center", gap: 4 },
-  figure: { position: "absolute", right: 14, top: 46, textAlign: "right", letterSpacing: -2 },
+  figure: { position: "absolute", right: 14, top: 46, textAlign: "right" },
   bottom: { flexDirection: "row", alignItems: "flex-end", gap: 12, paddingHorizontal: 16, paddingBottom: 16, marginTop: "auto" },
   mix: { minHeight: 48, minWidth: 72, paddingHorizontal: 20, alignItems: "center", justifyContent: "center" },
 })

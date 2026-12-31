@@ -185,9 +185,10 @@ export const THEMES: Theme[] = [
       lyricsBg: "#541a2e",
       lyricsText: "#fff1ea",
       lyricsDim: "rgba(255,241,234,0.42)",
-      field: "#d42a3a",
-      field2: "#541a2e",
-      onField: "#fff1ea",
+      // Its sleeve is peach with a crimson corner and night-blue ink, so it never looks like Funda's red
+      field: "#ffa586",
+      field2: "#f2545f",
+      onField: "#161e2f",
     },
     type: {
       display: { family: PS, size: 16, line: 26, upper: true },
