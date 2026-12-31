@@ -163,25 +163,6 @@ const THEMES = {
       return pixels(out.map((r) => r.join("")), { R: "#e62429", C: "#ff7547", Y: "#f2c14e", K: "#10131a" })
     })(),
   },
-  // A glowing neon ring around a play triangle
-  neon: {
-    bg: flat("#0b0b1a"),
-    layers: [
-      { a: glow(0.5, 0.5, 0.25, 0.1), c: hex("#ff4f6d") },
-      { a: ring(0.5, 0.5, 0.25, 0.04), c: hex("#ff4f6d") },
-      { a: ring(0.5, 0.5, 0.17, 0.022), c: hex("#35e0ff") },
-      { a: tri(0.45, 0.42, 0.45, 0.58, 0.58, 0.5), c: hex("#ffc94d") },
-    ],
-  },
-  // A red recording dot over a line
-  estudio: {
-    bg: flat("#f7f5f0"),
-    layers: [
-      { a: circle(0.5, 0.45, 0.17), c: hex("#c8231c") },
-      { a: rect(0.37, 0.73, 0.63, 0.75), c: hex("#17150f") },
-      { a: rect(0.42, 0.68, 0.58, 0.695), c: hex("#17150f") },
-    ],
-  },
   // A record with an orange label
   vinilo: {
     bg: flat("#f2e8d5"),
@@ -202,31 +183,6 @@ const THEMES = {
       { a: (x, y) => circle(0.5, 0.52, 0.22)(x, y) * (y < 0.56 || Math.floor((y - 0.56) * 40) % 2 === 0 ? 1 : 0), c: hex("#ffb238") },
       { a: (x, y) => circle(0.5, 0.52, 0.22)(x, y) * (y > 0.44 && y < 0.56 ? 0.55 : 0), c: hex("#ff6a4d") },
     ],
-  },
-  // A green prompt with a block cursor
-  terminal: {
-    bg: scan("#0b0f0c", "#0e1610"),
-    layers: pixels(
-      [
-        "................",
-        "................",
-        "................",
-        "..GG............",
-        "...GG...........",
-        "....GG..........",
-        "...GG...........",
-        "..GG............",
-        "................",
-        "........GGGGGG..",
-        "........GGGGGG..",
-        "........GGGGGG..",
-        "................",
-        "................",
-        "................",
-        "................",
-      ],
-      { G: "#5bff8a" },
-    ),
   },
 }
 

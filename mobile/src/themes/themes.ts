@@ -70,7 +70,7 @@ export type Theme = {
   dynamic: boolean
   lyricsLined: boolean
   /** Opening animation shown at launch */
-  intro: "coin" | "boot" | "tape" | "morph" | "flicker" | "fade" | "vinyl" | "terminal" | "sleeve"
+  intro: "coin" | "boot" | "tape" | "morph" | "fade" | "vinyl" | "sleeve"
   /** How screens and buttons move: stepped frames (retro), springy or smooth easing */
   motion: "stepped" | "spring" | "smooth"
   /** Shown in the now-playing notification */
@@ -91,18 +91,9 @@ const MONOB = "SpaceMono_700Bold"
 const OUT = "Outfit_400Regular"
 const OUTM = "Outfit_500Medium"
 const OUTS = "Outfit_600SemiBold"
-const ORB = "Orbitron_800ExtraBold"
-const ORBM = "Orbitron_600SemiBold"
-const EXO = "Exo2_400Regular"
-const EXOS = "Exo2_600SemiBold"
-const BEBAS = "BebasNeue_400Regular"
-const BAR = "Barlow_400Regular"
-const BARC = "BarlowCondensed_600SemiBold"
-const BARCM = "BarlowCondensed_500Medium"
 const SERIF = "DMSerifDisplay_400Regular"
 const FR = "Fraunces_400Regular"
 const FRS = "Fraunces_600SemiBold"
-const STM = "ShareTechMono_400Regular"
 // Funda: square pixel numbers like a sports jersey, and a pixel gothic that also draws Japanese
 const JERSEY = "Jersey10_400Regular"
 const DOT = "DotGothic16_400Regular"
@@ -347,7 +338,7 @@ export const THEMES: Theme[] = [
   {
     id: "pixel",
     name: "Dinámico",
-    category: "combinado",
+    category: "moderno",
     tagline: "Sobrio y oscuro; los colores salen de la carátula de cada canción.",
     dark: true,
     c: {
@@ -399,119 +390,6 @@ export const THEMES: Theme[] = [
     intro: "morph",
     motion: "spring",
     emoji: "🎨",
-  },
-  {
-    id: "neon",
-    name: "Neón",
-    category: "moderno",
-    tagline: "Noche de neón: azul muy oscuro, rosa y ámbar que brillan.",
-    dark: true,
-    c: {
-      bg: "#0b0b1a",
-      surface: "#16162d",
-      surface2: "#20203f",
-      border: "#2e2e57",
-      borderInput: "#7a78a8",
-      text: "#f3f0ff",
-      textMuted: "#aeabcf",
-      accent: "#ff4f6d",
-      onAccent: "#14040b",
-      highlight: "#ffc94d",
-      warm: "#ff8a5c",
-      danger: "#ff6b81",
-      tonal: "#16162d",
-      cover: ["#ff4f6d", "#ff8a5c", "#ffc94d"],
-      coverBg: "#20203f",
-      lyricsBg: "#16162d",
-      lyricsText: "#f3f0ff",
-      lyricsDim: "#aeabcf",
-      field: "#ff4f6d",
-      field2: "#ffc94d",
-      onField: "#14040b",
-    },
-    type: {
-      // A wide futuristic display over a techno sans
-      display: { family: ORB, size: 22, line: 30 },
-      title: { family: EXOS, size: 17, line: 22 },
-      body: { family: EXO, size: 15, line: 22 },
-      label: { family: ORBM, size: 11, line: 15, upper: true, spacing: 1.5 },
-      caption: { family: EXO, size: 13, line: 18 },
-      number: { family: ORBM, size: 11, line: 14 },
-    },
-    radius: { sm: 10, md: 16, lg: 24, cover: 24 },
-    border: 0,
-    shadow: "glow",
-    shadowColor: "#ff4f6d",
-    pixelCorners: false,
-    progress: "glow",
-    play: "circle",
-    background: "artGlow",
-    cover: "square",
-    signature: "scanlines",
-    actions: "toolbar",
-    nav: "plain",
-    icons: "rounded",
-    dynamic: false,
-    lyricsLined: false,
-    intro: "flicker",
-    motion: "smooth",
-    emoji: "🌆",
-  },
-  {
-    id: "estudio",
-    name: "Estudio",
-    category: "moderno",
-    tagline: "Claro y limpio, con el rojo de Retro Beats como único color.",
-    dark: false,
-    c: {
-      bg: "#f7f5f0",
-      surface: "#ffffff",
-      surface2: "#ece8e0",
-      border: "#ddd7cc",
-      borderInput: "#8a8478",
-      text: "#17150f",
-      textMuted: "#5c574d",
-      accent: "#c8231c",
-      onAccent: "#ffffff",
-      highlight: "#8a5a00",
-      warm: "#b0441a",
-      danger: "#b42318",
-      tonal: "#ece8e0",
-      cover: ["#e62429", "#ff7547", "#f2c14e"],
-      coverBg: "#ece8e0",
-      lyricsBg: "#ffffff",
-      lyricsText: "#17150f",
-      lyricsDim: "#8a8478",
-      field: "#c8231c",
-      onField: "#ffffff",
-    },
-    type: {
-      // The condensed lettering printed on studio gear
-      display: { family: BEBAS, size: 34, line: 36, spacing: 1 },
-      title: { family: BARC, size: 19, line: 23 },
-      body: { family: BAR, size: 15, line: 22 },
-      label: { family: BARCM, size: 13, line: 16, upper: true, spacing: 1.5 },
-      caption: { family: BAR, size: 13, line: 18 },
-      number: { family: BARCM, size: 14, line: 16 },
-    },
-    radius: { sm: 10, md: 16, lg: 22, cover: 22 },
-    border: 0,
-    shadow: "soft",
-    shadowColor: "#000000",
-    pixelCorners: false,
-    progress: "line",
-    play: "circle",
-    background: "solid",
-    cover: "square",
-    signature: "none",
-    actions: "pills",
-    nav: "indicator",
-    icons: "material",
-    dynamic: false,
-    lyricsLined: false,
-    intro: "fade",
-    motion: "smooth",
-    emoji: "🎧",
   },
   {
     id: "vinilo",
@@ -570,63 +448,6 @@ export const THEMES: Theme[] = [
     intro: "vinyl",
     motion: "spring",
     emoji: "💿",
-  },
-  {
-    id: "terminal",
-    name: "Terminal Pro",
-    category: "combinado",
-    tagline: "Pantalla verde de computadora antigua, con letra de máquina.",
-    dark: true,
-    c: {
-      bg: "#0b0f0c",
-      surface: "#122017",
-      surface2: "#1a2e20",
-      border: "#2c7a47",
-      borderInput: "#5bff8a",
-      text: "#e8fff0",
-      textMuted: "#8fb09a",
-      accent: "#5bff8a",
-      onAccent: "#0b0f0c",
-      highlight: "#ffc857",
-      warm: "#ffc857",
-      danger: "#ff6b5b",
-      tonal: "#101a13",
-      cover: ["#5bff8a", "#0b7a3a", "#ffc857"],
-      coverBg: "#101a13",
-      coverBorder: "#5bff8a",
-      lyricsBg: "#101a13",
-      lyricsText: "#5bff8a",
-      lyricsDim: "rgba(91,255,138,0.4)",
-      field: "#5bff8a",
-      onField: "#0b0f0c",
-    },
-    type: {
-      display: { family: VT, size: 34, line: 36, upper: true },
-      title: { family: VT, size: 26, line: 28 },
-      // VT323 for headings; a clearer monospace for what is read at length (lists, lyrics)
-      body: { family: STM, size: 15, line: 22 },
-      label: { family: VT, size: 18, line: 20, upper: true, spacing: 1 },
-      caption: { family: STM, size: 13, line: 18 },
-      number: { family: VT, size: 20, line: 22 },
-    },
-    radius: { sm: 0, md: 0, lg: 0, cover: 0 },
-    border: 0,
-    shadow: "glow",
-    shadowColor: "#5bff8a",
-    pixelCorners: false,
-    progress: "blocks",
-    play: "square",
-    background: "solid",
-    cover: "square",
-    signature: "scanlines",
-    actions: "blocks",
-    nav: "blocks",
-    icons: "pixel",
-    dynamic: false,
-    lyricsLined: false,
-    intro: "terminal",
-    motion: "stepped",
-    emoji: "🖥️",
   },
   {
     id: "ocaso",

@@ -18,14 +18,12 @@ export function SleeveCut({ color }: { color: string }) {
 // How wide a digit is, as a share of the font size, so the big figure fills its place without spilling over
 const DIGIT: Record<string, number> = {
   PressStart2P_400Regular: 1,
-  Orbitron_800ExtraBold: 0.82,
   PixelifySans_700Bold: 0.6,
   PermanentMarker_400Regular: 0.62,
   DMSerifDisplay_400Regular: 0.58,
   Fraunces_600SemiBold: 0.62,
   Outfit_600SemiBold: 0.58,
   VT323_400Regular: 0.5,
-  BebasNeue_400Regular: 0.42,
   Jersey10_400Regular: 0.44,
 }
 
