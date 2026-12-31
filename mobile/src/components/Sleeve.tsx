@@ -37,7 +37,9 @@ export function fitDisplay(theme: Theme, text: string, room: number, max: number
 
 /** Colours of a button printed on the sleeve: the ground's colour on dark themes, the sleeve's ink on light ones. */
 export function sleeveButton(theme: Theme) {
-  return theme.dark ? { bg: theme.c.bg, fg: theme.c.text } : { bg: theme.c.onField, fg: theme.c.field }
+  // When the sleeve's corner is the ground's own colour (Funda), a dark button would vanish into it
+  const inverse = !theme.dark || theme.c.field2 === theme.c.bg
+  return inverse ? { bg: theme.c.onField, fg: theme.c.field } : { bg: theme.c.bg, fg: theme.c.text }
 }
 
 /**

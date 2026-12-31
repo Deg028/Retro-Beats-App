@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react"
 import { Alert, BackHandler, FlatList, Keyboard, StyleSheet, TextInput, View } from "react-native"
-import { fmt, lengthSuffix, Song } from "../data"
+import { fmt, Song } from "../data"
 import { isJapanese, JAPANESE } from "../alphabet"
 import AlphabetList from "../components/AlphabetList"
 import ReorderList, { justReordered } from "../components/ReorderList"
-import { Button, Cover, Icon, IconButton, Press, Surface, T, textStyle } from "../components/ui"
+import { Button, cappedSize, Cover, Icon, IconButton, Press, Surface, T, textStyle } from "../components/ui"
 import { findIn, searchKey, searchWords, useDebounced, useSearchIndex } from "../search"
 import { MAX_NAME, Playlist, PlaylistsApi } from "../playlists"
 import { moved } from "../songOrder"
@@ -106,6 +106,7 @@ export default function Playlists({ playlists, player, onOpenPlayer }: { playlis
           />
         </View>
         <ReorderList
+            gap={0}
           data={songs}
           keyExtractor={(s) => String(s.id)}
           contentContainerStyle={{ paddingBottom: 24 }}
@@ -182,12 +183,13 @@ export default function Playlists({ playlists, player, onOpenPlayer }: { playlis
               La lista está vacía. Usa «Agregar canciones» para elegir las que quieras.
             </T>
           }
-          renderRow={(item, _index, lifted) => (
-            <Surface tone={lifted ? "surface2" : "surface"} style={styles.item}>
+          renderRow={(item, index, lifted) => (
+            // The same columns as Inicio: number, cover, title, artist in small capitals and time, with a hairline
+            <View style={[styles.track, { borderBottomColor: theme.c.border, backgroundColor: lifted ? theme.c.surface2 : "transparent" }]}>
               <Press
                 style={styles.itemMain}
                 radius={theme.radius.sm}
-                scaleTo={0.97}
+                scaleTo={0.98}
                 accessibilityLabel={`Reproducir ${item.title}`}
                 onPress={() => {
                   if (justReordered()) return
@@ -195,19 +197,24 @@ export default function Playlists({ playlists, player, onOpenPlayer }: { playlis
                   onOpenPlayer()
                 }}
               >
-                <Cover seed={item.id} size={44} behind={theme.c.surface} />
-                <View style={{ flex: 1 }}>
-                  <T variant="title" numberOfLines={1} style={{ fontSize: Math.min(theme.type.title.size, 16) }}>
+                <T variant="number" color={item.id === player.currentId ? theme.c.accent : theme.c.textMuted} maxFontSizeMultiplier={1.2} style={{ width: 30, fontSize: cappedSize(theme, "number", 18), fontVariant: ["tabular-nums"] }}>
+                  {String(index + 1).padStart(2, "0")}
+                </T>
+                <Cover seed={item.id} size={44} behind={lifted ? theme.c.surface2 : theme.c.bg} />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <T variant="title" numberOfLines={1} color={item.id === player.currentId ? theme.c.accent : theme.c.text} style={{ fontSize: Math.min(theme.type.title.size, 16) }}>
                     {item.title}
                   </T>
-                  <T variant="caption" numberOfLines={1} color={theme.c.warm}>
+                  <T variant="caption" numberOfLines={1} color={theme.c.textMuted} style={styles.artist}>
                     {item.artist}
-                    {lengthSuffix(item.duration)}
                   </T>
                 </View>
+                <T variant="caption" color={theme.c.textMuted} style={styles.time}>
+                  {item.duration > 0 ? fmt(item.duration) : ""}
+                </T>
               </Press>
               <IconButton icon="close" onPress={() => playlists.removeSong(open.id, item.id)} label={`Quitar ${item.title} de la lista`} color={theme.c.textMuted} boxed={false} size={20} />
-            </Surface>
+            </View>
           )}
         />
       </View>
@@ -437,6 +444,9 @@ export function AddToPlaylistSheet({ visible, onClose, song, playlists }: { visi
 }
 
 const styles = StyleSheet.create({
+  track: { flexDirection: "row", alignItems: "center", minHeight: 64, borderBottomWidth: StyleSheet.hairlineWidth },
+  artist: { fontSize: 11, lineHeight: 15, letterSpacing: 0.8, textTransform: "uppercase" },
+  time: { minWidth: 36, textAlign: "right", fontVariant: ["tabular-nums"] },
   head: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8 },
   content: { padding: 16, paddingBottom: 24 },
   row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 10 },
