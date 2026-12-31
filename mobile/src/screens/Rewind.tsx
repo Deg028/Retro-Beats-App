@@ -192,7 +192,7 @@ function Show({ year, summary, onClose }: { year: string; summary: Summary; onCl
                             <T variant="caption" color={ink} numberOfLines={2} style={{ fontSize: 11, lineHeight: 14 }}>
                               {s.name}
                             </T>
-                            <T variant="caption" color={dim} numberOfLines={1} style={{ fontSize: 10 }}>
+                            <T variant="caption" color={dim} numberOfLines={1} style={{ fontSize: 11 }}>
                               {formatListening(s.seconds)}
                             </T>
                           </View>
@@ -244,7 +244,7 @@ function MosaicTile({ song, rank, size, accent }: { song: Ranked; rank: number; 
         <T variant="caption" color="#ffffff" numberOfLines={1} style={{ fontSize: 11 }}>
           {song.name}
         </T>
-        <T variant="caption" color="rgba(255,255,255,0.7)" numberOfLines={1} style={{ fontSize: 10 }}>
+        <T variant="caption" color="rgba(255,255,255,0.7)" numberOfLines={1} style={{ fontSize: 11 }}>
           {song.detail}
         </T>
       </View>

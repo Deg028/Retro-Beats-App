@@ -38,6 +38,15 @@ export function textStyle(theme: Theme, role: TextRole): TextStyle {
   }
 }
 
+// How big a face looks next to an ordinary sans of the same size: VT323 draws small, Press Start 2P large
+const OPTICAL: Record<string, number> = { VT323_400Regular: 0.62, PressStart2P_400Regular: 1.35, Jersey10_400Regular: 0.8 }
+
+/** The theme's size for `role`, held under `max` as it looks to the eye (a VT323 label may be bigger in points). */
+export function cappedSize(theme: Theme, role: TextRole, max: number) {
+  const spec = theme.type[role]
+  return Math.min(spec.size, Math.round(max / (OPTICAL[spec.family ?? ""] ?? 1)))
+}
+
 export function T({ variant = "body", color, style, children, ...rest }: TextProps & { variant?: TextRole; color?: string; children: ReactNode }) {
   const theme = useTheme()
   return (
@@ -597,7 +606,7 @@ export function Button({
       ]}
     >
       {icon && <Icon name={icon} size={18} color={fg} />}
-      <T variant="label" color={fg} numberOfLines={1} style={{ flexShrink: 1 }}>
+      <T variant="label" color={fg} numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ flexShrink: 1 }}>
         {label}
       </T>
     </Press>
@@ -629,7 +638,7 @@ export function Chip({ label, active, onPress }: { label: string; active: boolea
         backgroundColor: active ? theme.c.accent : theme.c.surface2,
       }}
     >
-      <T variant="label" color={active ? theme.c.onAccent : theme.c.text} numberOfLines={1}>
+      <T variant="label" color={active ? theme.c.onAccent : theme.c.text} numberOfLines={1} maxFontSizeMultiplier={1.3}>
         {label}
       </T>
     </Press>
@@ -695,7 +704,7 @@ export function Action({ icon, label, active = false, compact = false, onPress: 
       >
         <Icon name={icon} size={compact ? 20 : 16} color={active ? theme.c.onAccent : theme.c.text} />
         {!compact && (
-          <T variant="caption" color={active ? theme.c.onAccent : theme.c.text} numberOfLines={1}>
+          <T variant="caption" color={active ? theme.c.onAccent : theme.c.text} numberOfLines={1} maxFontSizeMultiplier={1.3}>
             {label}
           </T>
         )}

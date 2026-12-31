@@ -6,7 +6,7 @@ import AlphabetList from "../components/AlphabetList"
 import { Equalizer } from "../components/Pixel"
 import ReorderList, { justReordered } from "../components/ReorderList"
 import { SleeveHeader } from "../components/Sleeve"
-import { Button, Cover, Icon, IconButton, IconName, Press, SkeletonRows, Surface, T, textStyle } from "../components/ui"
+import { Button, cappedSize, Cover, Icon, IconButton, IconName, Press, SkeletonRows, Surface, T, textStyle } from "../components/ui"
 import { findIn, useDebounced, useSearchIndex } from "../search"
 import { useSongOrder } from "../songOrder"
 import { useTheme } from "../themes/ThemeContext"
@@ -64,7 +64,7 @@ const SongRow = memo(function SongRow({ item, index, ranked, active, playing, li
           {active ? (
             <Equalizer playing={playing} bars={3} height={16} color={theme.c.accent} />
           ) : (
-            <T variant="number" color={theme.c.textMuted} maxFontSizeMultiplier={1.2} style={{ fontSize: Math.min(theme.type.number.size, 20), fontVariant: ["tabular-nums"] }}>
+            <T variant="number" color={theme.c.textMuted} maxFontSizeMultiplier={1.2} style={{ fontSize: cappedSize(theme, "number", 18), fontVariant: ["tabular-nums"] }}>
               {number}
             </T>
           )}

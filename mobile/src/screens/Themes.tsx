@@ -2,7 +2,7 @@ import { useState } from "react"
 import { FlatList, StyleSheet, Text, View, ScrollView } from "react-native"
 import { PixelCover } from "../components/Pixel"
 import { tick } from "../haptics"
-import { Chip, Icon, Press, Surface, T, textStyle } from "../components/ui"
+import { cappedSize, Chip, Icon, Press, Surface, T, textStyle } from "../components/ui"
 import { useThemeControl } from "../themes/ThemeContext"
 import { CATEGORY_LABEL, Theme, ThemeCategory, THEMES } from "../themes/themes"
 
@@ -116,7 +116,7 @@ function ThemeCard({ t, selected, onPress }: { t: Theme; selected: boolean; onPr
         </View>
       </View>
       <View style={styles.meta}>
-        <T variant="label" color={theme.c.textMuted} style={{ flex: 1, fontSize: Math.min(theme.type.label.size, 10) }}>
+        <T variant="label" color={theme.c.textMuted} style={{ flex: 1, fontSize: cappedSize(theme, "label", 11) }}>
           {CATEGORY_LABEL[t.category]}
         </T>
         {selected && <Icon name="check" size={18} color={theme.c.accent} />}

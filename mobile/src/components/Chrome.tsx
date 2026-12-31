@@ -3,7 +3,7 @@ import { Animated, Easing, PanResponder, StyleSheet, useWindowDimensions, View }
 import Svg, { Path } from "react-native-svg"
 import { Marquee } from "./Marquee"
 import { Equalizer } from "./Pixel"
-import { Cover, Icon, IconName, PixelCorners, PlayButton, Press, T } from "./ui"
+import { cappedSize, Cover, Icon, IconName, PixelCorners, PlayButton, Press, T } from "./ui"
 import { useTheme } from "../themes/ThemeContext"
 import { PlayerApi, usePlaybackTime } from "../usePlayer"
 
@@ -225,7 +225,7 @@ function TabItem({ tab, index, pos, on, onPress, lit }: { tab: (typeof TABS)[num
   const theme = useTheme()
   const here = useMemo(() => near(pos, index), [pos, index])
   const away = useMemo(() => Animated.subtract(1, here), [here])
-  const label = { fontSize: Math.min(theme.type.label.size, 11) }
+  const label = { fontSize: cappedSize(theme, "label", 11) }
   return (
     <Press
       onPress={onPress}
@@ -240,11 +240,11 @@ function TabItem({ tab, index, pos, on, onPress, lit }: { tab: (typeof TABS)[num
         <Icon name={tab.icon} size={24} color={theme.c.textMuted} />
       </Animated.View>
       <View>
-        <T variant="label" numberOfLines={1} color={theme.c.textMuted} style={label}>
+        <T variant="label" numberOfLines={1} maxFontSizeMultiplier={1.2} color={theme.c.textMuted} style={label}>
           {tab.label}
         </T>
         <Animated.View style={[StyleSheet.absoluteFill, { opacity: here }]}>
-          <T variant="label" numberOfLines={1} color={lit} style={label}>
+          <T variant="label" numberOfLines={1} maxFontSizeMultiplier={1.2} color={lit} style={label}>
             {tab.label}
           </T>
         </Animated.View>
