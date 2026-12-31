@@ -157,7 +157,8 @@ export default function Home({
     if (justReordered()) return
     Keyboard.dismiss()
     const { player, queue } = latest.current
-    if (queue) player.playList(queue.map((s) => s.id), latest.current.label, { startId: id })
+    // Keeps the person's shuffle as it was (a list played from here used to switch it off)
+    if (queue) player.playList(queue.map((s) => s.id), latest.current.label, { startId: id, shuffle: player.shuffle })
     else player.playLibrary(id)
     latest.current.onOpenPlayer()
   }, [])
